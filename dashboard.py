@@ -870,15 +870,16 @@ def build_exports(rec: dict, transcript_text: str):
 }
 
 
+
+
+
+
 [data-testid="stFileUploaderDropzone"] section > button {
   background-color: #6d28d9 !important;
   color: #ffffff !important;
   border: 1px solid #5b21b6 !important;
   border-radius: 8px !important;
   font-weight: 600 !important;
-}
-[data-testid="stFileUploaderDropzone"] section > button > div > span:not(:first-child) {
-  display: none !important;
 }
 
 </style>
