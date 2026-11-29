@@ -1729,6 +1729,7 @@ with st.container(border=True):
                             st.rerun()
 
             st.markdown('<div class="reanalyse-secondary-wrap"></div>', unsafe_allow_html=True)
+            st.markdown('<div class="reanalyse-secondary-wrap"></div>', unsafe_allow_html=True)
             if st.button("Re-analyse edited transcript", key="reanalyse_edited_btn", disabled=(st.session_state.get("editor_transcript_text", "") == st.session_state.get("last_analysed_transcript", st.session_state.get("editor_transcript_text", "")))):
                 with st.spinner("Transcribing… Analysing…"):
                     new_an = infer_analysis(edited_transcript, active_rec.get("file_name", "call.txt"), agent_name=active_rec.get("agent_name", "Support Desk"))
