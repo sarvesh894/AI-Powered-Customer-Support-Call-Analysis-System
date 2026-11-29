@@ -1128,7 +1128,7 @@ with st.container(border=True):
                         an_d,
                         agent_name=agent_u,
                         duration=dur_s,
-                        status="duplicate_skipped" if is_dup else "done",
+                        status=("duplicate_skipped" if locals().get("is_dup", False) else "done"),
                         confidence=conf_f,
                         engine=eng_s,
                         audio_path=str(saved_p),
@@ -1230,7 +1230,7 @@ with st.container(border=True):
                         an_p,
                         agent_name=paste_agent.strip() or "Support Desk",
                         duration="02:10",
-                        status="duplicate_skipped" if is_dup else "done",
+                        status=("duplicate_skipped" if locals().get("is_dup", False) else "done"),
                         confidence=0.93,
                         engine="Quick-Paste QA Engine",
                     )
