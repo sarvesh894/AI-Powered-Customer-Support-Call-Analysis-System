@@ -354,17 +354,119 @@ st.markdown("""
     margin-right: 4px;
   }
 
+
+  .block-container {
+    padding-top: 1rem !important;
+    padding-bottom: 2rem !important;
+  }
+
+  /* Ensure enabled primary buttons have crisp white text and solid purple */
+  .stButton > button:not(:disabled),
+  .stDownloadButton > button:not(:disabled) {
+    background: linear-gradient(135deg, #6d28d9 0%, #7c3aed 100%) !important;
+    color: #ffffff !important;
+    border: 1px solid #5b21b6 !important;
+    opacity: 1 !important;
+  }
+
+  .stButton > button:disabled,
+  .stDownloadButton > button:disabled {
+    background: #e2e8f0 !important;
+    color: #64748b !important;
+    border: 1px solid #cbd5e1 !important;
+    box-shadow: none !important;
+    opacity: 0.85 !important;
+    cursor: not-allowed !important;
+  }
+
+  /* Secondary / outline style for Re-analyse button */
+  .reanalyse-outline-wrap .stButton > button:not(:disabled) {
+    background: #ffffff !important;
+    color: #5b21b6 !important;
+    border: 1.5px solid #7c3aed !important;
+    box-shadow: none !important;
+  }
+  .reanalyse-outline-wrap .stButton > button:not(:disabled):hover {
+    background: #f5f3ff !important;
+    color: #4c1d95 !important;
+  }
+
+  /* Pill tabs padding & matching style across tabs */
+  .stTabs [data-baseweb="tab"] {
+    padding: 8px 18px !important;
+    min-width: fit-content !important;
+    white-space: nowrap !important;
+  }
+
+  /* Result badges & stepper chips */
+  .meta-chip-strip {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 10px;
+  }
+  .meta-chip {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 0.76rem;
+    font-weight: 600;
+    background: #f3e8ff;
+    color: #4c1d95;
+    border: 1px solid #ddd6fe;
+    line-height: 1.25;
+  }
+  .meta-chip.high {
+    background: #fee2e2;
+    color: #991b1b;
+    border-color: #fecaca;
+  }
+  .meta-chip.med {
+    background: #fef3c7;
+    color: #92400e;
+    border-color: #fde68a;
+  }
+  .meta-chip.ok {
+    background: #dcfce7;
+    color: #166534;
+    border-color: #bbf7d0;
+  }
+
+  .studio-stepper-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 6px 0 10px 0;
+  }
+  .studio-step-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 11px;
+    border-radius: 999px;
+    font-size: 0.76rem;
+    font-weight: 600;
+    background: #f1f5f9;
+    color: #475569;
+    border: 1px solid #cbd5e1;
+  }
+  .studio-step-pill.done {
+    background: #dcfce7;
+    color: #166534;
+    border-color: #86efac;
+  }
+
 </style>
 """, unsafe_allow_html=True)
 
 # --- STUDIO_HEADER_NAV_START ---
-_raw_model = getattr(config, "GEMINI_MODEL", None) if "config" in globals() else None
-_hdr_model = html.escape(str(_raw_model) if _raw_model else "gemini-2.5-flash")
-_raw_checked = now_ist_str() if "now_ist_str" in globals() else ""
-_hdr_checked = html.escape(str(_raw_checked) if _raw_checked else "")
-_checked_part = (" &middot; " + _hdr_checked) if _hdr_checked else ""
-
-_tb_left, _tb_right = st.columns([5.6, 1.0], vertical_alignment="center")
+_raw_model = getattr(config, 'GEMINI_MODEL', None) if 'config' in globals() else None
+_hdr_model = html.escape(str(_raw_model) if _raw_model else 'gemini-2.5-flash')
+_raw_checked = now_ist_str() if 'now_ist_str' in globals() else ''
+_hdr_checked = html.escape(str(_raw_checked) if _raw_checked else '')
+_checked_badge = ('<span style="color:#64748b;font-size:0.72rem;">last checked ' + _hdr_checked + '</span>') if _hdr_checked else ''
+_tb_left, _tb_right = st.columns([5.6, 1.0], vertical_alignment='center')
 with _tb_left:
     _top_html = (
         '<div id="studio-top" class="sleek-topbar">'
@@ -374,7 +476,8 @@ with _tb_left:
         '<div class="sleek-title">Customer Support Call Intelligence Studio</div>'
         '<div class="sleek-meta-line">'
         '<span class="sleek-live-chip"><span class="dot-ok"></span>API is connected</span>'
-        '<span>Model: <strong>' + _hdr_model + '</strong>' + _checked_part + '</span>'
+        '<span>Model: <strong>' + _hdr_model + '</strong></span>'
+        + _checked_badge +
         '</div>'
         '</div>'
         '</div>'
@@ -382,15 +485,13 @@ with _tb_left:
     )
     st.markdown(_top_html, unsafe_allow_html=True)
 with _tb_right:
-    if st.button("Test connection", key="header_test_api_btn", use_container_width=True):
-        if "check_api_status" in globals():
-            st.session_state["api_status_cache"] = check_api_status(force_test=True)
-        st.session_state["header_api_ok_toast"] = True
+    if st.button('Test connection', key='header_test_api_btn', use_container_width=True):
+        if 'check_api_status' in globals():
+            st.session_state['api_status_cache'] = check_api_status(force_test=True)
+        st.session_state['header_api_ok_toast'] = True
         st.rerun()
-
-if st.session_state.pop("header_api_ok_toast", False):
+if st.session_state.pop('header_api_ok_toast', False):
     st.markdown('<div style="color:#15803d;font-weight:700;font-size:0.8rem;margin:0 0 6px 4px;">API is connected</div>', unsafe_allow_html=True)
-
 _nav_html = (
     '<div class="sleek-nav-dock" role="navigation" aria-label="Quick Section Navigation">'
     '<div class="sleek-nav-pills">'
@@ -400,11 +501,12 @@ _nav_html = (
     '<a class="sleek-pill" href="#agent-leaderboard">Leaderboard</a>'
     '<a class="sleek-pill" href="#recent-calls">Recent Calls</a>'
     '</div>'
-    '<span class="sleek-nav-tag">QA Studio</span>'
+    '<span class="sleek-nav-tag">Demo data: 10 calls</span>'
     '</div>'
 )
 st.markdown(_nav_html, unsafe_allow_html=True)
 # --- STUDIO_HEADER_NAV_END ---
+
 
 
 
@@ -1478,7 +1580,7 @@ with st.container(border=True):
                             st.session_state["seek_seconds"] = parse_ts_to_seconds(ts_val)
                             st.rerun()
 
-            if st.button("Re-analyse edited transcript", key="btn_reanalyse", use_container_width=True):
+            if st.button("Re-analyse edited transcript", disabled=(st.session_state.get("editor_transcript_text", "") == st.session_state.get("last_analysed_transcript", st.session_state.get("editor_transcript_text", ""))), key="btn_reanalyse", use_container_width=True):
                 with st.spinner("Transcribing… Analysing…"):
                     new_an = infer_analysis(edited_transcript, active_rec.get("file_name", "call.txt"), agent_name=active_rec.get("agent_name", "Support Desk"))
                     update_existing_call(active_rec["id"], edited_transcript, new_an)
