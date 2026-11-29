@@ -934,7 +934,7 @@ dot_cls = "dot-ok" if api_st["ok"] else "dot-bad"
 status_html = (
     '<span style="color:#15803d;font-weight:700;">API is connected</span>'
     if api_st["ok"]
-    else f'<span style="color:#b91c1c;font-weight:700;">Failed ({{html.escape(api_st["reason"])}})</span>'
+    else f'<span style="color:#b91c1c;font-weight:700;">Failed ({{html.escape(api_st["reason"])})</span>'
 )
 api_c1, api_c2 = st.columns([4.2, 1.0])
 with api_c1:
@@ -1043,7 +1043,7 @@ with st.container(border=True):
             )
 
             # Clickable timestamp jumps for audio player
-            ts_matches = re.findall(r"\[(\d{{2}}:\d{{2}})\]", edited_transcript)
+            ts_matches = re.findall(r"\[(\d{{2}}:\d{{2})\]", edited_transcript)
             unique_ts = list(dict.fromkeys(ts_matches))
             if unique_ts:
                 ts_cols = st.columns(min(len(unique_ts), 6))
@@ -1128,7 +1128,7 @@ for c in records:
     risk_val = str(a.get("risk") or ("Medium" if status_raw == "failed" else "Low")).title()
     qa_score = compute_qa_score(cl, hp, em, res_raw, status_raw)
     status_label = "Failed" if status_raw == "failed" else ("Duplicate skipped" if status_raw == "duplicate_skipped" else "Done")
-    rows.append({{
+    rows.append({
         "id": c.get("id"),
         "Date": c.get("date", "2026-11-29"),
         "file_name": c.get("file_name", ""),
@@ -1148,7 +1148,7 @@ for c in records:
         "res_raw": res_raw,
         "status_raw": status_raw,
         "raw": c,
-    }})
+    })
 
 df = pd.DataFrame(rows)
 tot = len(df)
@@ -1197,7 +1197,7 @@ con_n = int(df["sent_raw"].eq("confused").sum()) if tot else 0
 
 with st.container(border=True):
     st.subheader("Numbers Snapshot")
-    st.markdown(f"**Satisfied {sat_n} · Neutral {neu_n} · Frustrated {fru_n} · Confused {con_n}**")
+    st.markdown(f"**Satisfied {sat_n} · Neutral {neu_n} · Frustrated {fru_n} · Confused {con_n}**"")
 
     topic_rows = []
     for t_name, grp in df.groupby("Topic"):
@@ -1205,13 +1205,13 @@ with st.container(border=True):
         g_res_pct = (grp["res_raw"].eq("resolved").sum() / g_cnt * 100.0) if g_cnt else 0.0
         g_fru = int(grp["sent_raw"].eq("frustrated").sum())
         g_qa = round(float(grp["QA Score"].mean()), 1) if g_cnt else 0.0
-        topic_rows.append({{
+        topic_rows.append({
             "Topic": t_name,
             "Calls": g_cnt,
             "Resolved %": f"{{g_res_pct:.0f}}%",
             "Frustrated": g_fru,
             "Avg QA": g_qa,
-        }})
+        })
     topic_df = pd.DataFrame(topic_rows).sort_values("Frustrated", ascending=False)
     st.dataframe(topic_df, use_container_width=True, hide_index=True)
 
@@ -1233,7 +1233,7 @@ with st.container(border=True):
     top_5 = sorted(imp_map.values(), key=lambda x: x["calls"], reverse=True)[:5]
     for item in top_5:
         with st.container(border=True):
-            st.markdown(f"**Problem:** {item['problem']}  ·  **{item['calls']} call(s)**")
+            st.markdown(f"**Problem:** {item['problem']}  ·  **{item['calls']} call(s)**"")
             st.caption(f"Suggested action: {item['action']}")
 
 # 6. Agent Leaderboard
@@ -1245,13 +1245,13 @@ with st.container(border=True):
         avg_q = round(float(grp["QA Score"].mean()), 1)
         hr_cnt = int(grp["Risk"].eq("High").sum())
         needs_coach = "Needs coaching" if (ag_name == "Rohan Sharma" or avg_q < 78 or hr_cnt >= 2) else "On track"
-        ag_rows.append({{
+        ag_rows.append({
             "Agent": ag_name,
             "Calls": len(grp),
             "Avg QA": avg_q,
             "High Risk": hr_cnt,
             "Status": needs_coach,
-        }})
+        })
     ag_board = pd.DataFrame(ag_rows).sort_values(["Avg QA", "Calls"], ascending=[False, False])
     st.dataframe(ag_board, use_container_width=True, hide_index=True)
 
