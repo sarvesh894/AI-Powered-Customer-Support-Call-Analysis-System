@@ -782,8 +782,8 @@ def run_audio_extraction(audio_bytes: bytes, file_name: str, saved_audio_path: P
 
 
 def build_exports(rec: dict, transcript_text: str):
-    a = rec.get("analysis") or {{}}
-    rp = a.get("rep_performance") or {{}}
+    a = rec.get("analysis") or {}
+    rp = a.get("rep_performance") or {}
     probs = a.get("key_problems") or []
     imps = a.get("improvement_suggestions") or []
 
@@ -808,8 +808,8 @@ def build_exports(rec: dict, transcript_text: str):
     rep_note = clean_text(rp.get("summary") or rp.get("feedback") or "Representative evaluation recorded.")
     recurring = clean_text(a.get("recurring_pattern") or "Tracked across support logs.")
 
-    prob_txt = [f"  - [{{lbl(p.get('category', 'issue'))}}] {{clean_text(str(p.get('description', '')))}}" for p in probs] or ["  - None recorded"]
-    imp_txt = [f"  - {{clean_text(str(s))}}" for s in imps] or ["  - None recorded"]
+    prob_txt = [f"  - [{lbl(p.get('category', 'issue'))}] {clean_text(str(p.get('description', '')))}" for p in probs] or ["  - None recorded"]
+    imp_txt = [f"  - {clean_text(str(s))}" for s in imps] or ["  - None recorded"]
 
     full_txt = "\n".join([
         "============================================================",
@@ -818,12 +818,12 @@ def build_exports(rec: dict, transcript_text: str):
         f"File Name  : {fname}",
         f"Date       : {cdate} | Duration: {dur}",
         f"Agent      : {agent}",
-        f"Language   : {lang} | Engine: {{rec.get('engine', 'Gemini QA Pipeline')}}",
+        f"Language   : {lang} | Engine: {rec.get('engine', 'Gemini QA Pipeline')}",
         f"Topic      : {topic}",
         f"Sentiment  : {sentiment}",
         f"Resolution : {resolution}",
         f"Risk       : {risk} ({why_risk})",
-        f"QA Score   : {qa_score}/100 (Clarity {{cl:.1f}}, Helpfulness {{hp:.1f}}, Empathy {{em:.1f}})",
+        f"QA Score   : {qa_score}/100 (Clarity {cl:.1f}, Helpfulness {hp:.1f}, Empathy {em:.1f})",
         "",
         "1. CALL SUMMARY",
         f"   {summary}",
@@ -848,195 +848,76 @@ def build_exports(rec: dict, transcript_text: str):
         "============================================================",
     ])
 
-    prob_li = "".join(f"<li><strong>{{html.escape(lbl(p.get('category', 'issue')))}}:</strong> {{html.escape(clean_text(str(p.get('description', ''))))}}</li>" for p in probs) or "<li>None recorded</li>"
-    imp_li = "".join(f"<li>{{html.escape(clean_text(str(s)))}}</li>" for s in imps) or "<li>None recorded</li>"
+    prob_li = "".join(
+        "<li><strong>" + html.escape(lbl(p.get("category", "issue"))) + ":</strong> "
+        + html.escape(clean_text(str(p.get("description", "")))) + "</li>"
+        for p in probs
+    ) or "<li>None recorded</li>"
 
-    html_doc = f"""<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<title>Call #{{html.escape(str(cid))}} Report ({{html.escape(str(cdate))}})</title>
-<style>
-  body {{ font-family: {SANS_FONT}; background: #f8fafc; color: #0f172a; margin: 0; padding: 28px; line-height: 1.6; }}
-  .sheet {{ max-width: 900px; margin: 0 auto; background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 28px 32px; }}
-  h1 {{ margin: 0 0 8px 0; font-size: 22px; }}
-  .meta {{ font-size: 13px; color: #475569; margin-bottom: 16px; }}
-  h2 {{ font-size: 15px; color: #5b21b6; border-bottom: 1px solid #ede9fe; padding-bottom: 4px; margin-top: 18px; }}
-  pre {{ white-space: pre-wrap; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 12px; font-size: 13px; }}
-  @media print {{ body {{ background: #fff; padding: 0; }} .sheet {{ border: none; }} }}
+    imp_li = "".join(
+        "<li>" + html.escape(clean_text(str(s))) + "</li>"
+        for s in imps
+    ) or "<li>None recorded</li>"
 
+    tr_safe = html.escape(transcript_text.strip() or "No transcript recorded.")
+    font_css = SANS_FONT
 
-}
-}
+    html_doc = (
+        "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n"
+        "<title>Call #" + html.escape(str(cid)) + " Report (" + html.escape(str(cdate)) + ")</title>\n"
+        "<style>\n"
+        "body { font-family: " + font_css + "; background: #f8fafc; color: #0f172a; margin: 0; padding: 28px; line-height: 1.6; }\n"
+        ".sheet { max-width: 900px; margin: 0 auto; background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 28px 32px; }\n"
+        "h1 { margin: 0 0 8px 0; font-size: 22px; }\n"
+        ".meta { font-size: 13px; color: #475569; margin-bottom: 16px; }\n"
+        "h2 { font-size: 15px; color: #5b21b6; border-bottom: 1px solid #ede9fe; padding-bottom: 4px; margin-top: 18px; }\n"
+        "pre { white-space: pre-wrap; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 12px; font-size: 13px; }\n"
+        "@media print { body { background: #fff; padding: 0; } .sheet { border: none; } }\n"
+        "</style>\n</head>\n<body>\n<div class=\"sheet\">\n"
+        "<h1>Call #" + html.escape(str(cid)) + " — " + html.escape(str(fname)) + "</h1>\n"
+        "<div class=\"meta\">Date: <strong>" + html.escape(str(cdate)) + "</strong> · "
+        "Duration: <strong>" + html.escape(str(dur)) + "</strong> · "
+        "Agent: <strong>" + html.escape(str(agent)) + "</strong> · "
+        "Topic: <strong>" + html.escape(topic) + "</strong> · "
+        "Sentiment: <strong>" + html.escape(sentiment) + "</strong> · "
+        "Resolution: <strong>" + html.escape(resolution) + "</strong> · "
+        "Risk: <strong>" + html.escape(str(risk)) + "</strong> · "
+        "QA: <strong>" + str(qa_score) + "/100</strong></div>\n"
+        "<h2>1. Call Summary</h2><p>" + html.escape(summary) + "</p>\n"
+        "<h2>2. Customer Query</h2><p>" + html.escape(query) + "</p>\n"
+        "<h2>3. Representative Performance</h2><p>" + html.escape(rep_note) + "</p>\n"
+        "<h2>4. Key Problems</h2><ul>" + prob_li + "</ul>\n"
+        "<h2>5. Improvement Suggestions</h2><ul>" + imp_li + "</ul>\n"
+        "<h2>6. Recurring Pattern</h2><p>" + html.escape(recurring) + "</p>\n"
+        "<h2>7. Full Transcript</h2><pre>" + tr_safe + "</pre>\n"
+        "</div>\n</body>\n</html>"
+    )
 
-
-
-
-
-
-[data-testid="stFileUploaderDropzone"] section > button {
-  background-color: #6d28d9 !important;
-  color: #ffffff !important;
-  border: 1px solid #5b21b6 !important;
-  border-radius: 8px !important;
-  font-weight: 600 !important;
-}
-
-</style>
-</head>
-<body>
-  <div class="sheet">
-    <h1>Call #{{html.escape(str(cid))}} — {{html.escape(str(fname))}}</h1>
-    <div class="meta">Date: <strong>{{html.escape(str(cdate))}}</strong> · Duration: <strong>{{html.escape(str(dur))}}</strong> · Agent: <strong>{{html.escape(str(agent))}}</strong> · Topic: <strong>{{html.escape(topic)}}</strong> · Sentiment: <strong>{{html.escape(sentiment)}}</strong> · Resolution: <strong>{{html.escape(resolution)}}</strong> · Risk: <strong>{{html.escape(str(risk))}}</strong> · QA: <strong>{qa_score}/100</strong></div>
-    <h2>1. Call Summary</h2><p>{{html.escape(summary)}}</p>
-    <h2>2. Customer Query</h2><p>{{html.escape(query)}}</p>
-    <h2>3. Representative Performance</h2><p>{{html.escape(rep_note)}}</p>
-    <h2>4. Key Problems</h2><ul>{prob_li}</ul>
-    <h2>5. Improvement Suggestions</h2><ul>{imp_li}</ul>
-    <h2>6. Recurring Pattern</h2><p>{{html.escape(recurring)}}</p>
-    <h2>7. Full Transcript</h2><pre>{{html.escape(transcript_text.strip() or 'No transcript recorded.')}}</pre>
-  </div>
-</body>
-</html>"""
-
-    pdf_printable = f"""<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<title>Call #{{html.escape(str(cid))}} PDF Report</title>
-<style>
-  body {{ font-family: {SANS_FONT}; color: #0f172a; margin: 24px; line-height: 1.55; }}
-  h1 {{ font-size: 20px; margin-bottom: 6px; }}
-  pre {{ white-space: pre-wrap; background: #f8fafc; padding: 12px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 12px; }}
-</style>
-<script>window.onload = function() {{ setTimeout(function() {{ window.print(); }}, 250); }};</script>
-</head>
-<body>
-  <h1>Call #{{html.escape(str(cid))}} — {{html.escape(str(fname))}} ({{html.escape(str(cdate))}})</h1>
-  <p><strong>Topic:</strong> {{html.escape(topic)}} | <strong>Sentiment:</strong> {{html.escape(sentiment)}} | <strong>Resolution:</strong> {{html.escape(resolution)}} | <strong>Risk:</strong> {{html.escape(str(risk))}} | <strong>QA:</strong> {qa_score}/100</p>
-  <p><strong>Why Risk ({{html.escape(str(risk))}}):</strong> {{html.escape(why_risk)}}</p>
-  <p><strong>Summary:</strong> {{html.escape(summary)}}</p>
-  <p><strong>Coaching:</strong> {{html.escape(rep_note)}}</p>
-  <h3>Transcript</h3>
-  <pre>{{html.escape(transcript_text.strip() or 'No transcript recorded.')}}</pre>
-</body>
-</html>"""
+    pdf_printable = (
+        "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n"
+        "<title>Call #" + html.escape(str(cid)) + " PDF Report</title>\n"
+        "<style>\n"
+        "body { font-family: " + font_css + "; color: #0f172a; margin: 24px; line-height: 1.55; }\n"
+        "h1 { font-size: 20px; margin-bottom: 6px; }\n"
+        "pre { white-space: pre-wrap; background: #f8fafc; padding: 12px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 12px; }\n"
+        "</style>\n"
+        "<script>window.onload = function() { setTimeout(function() { window.print(); }, 250); };</script>\n"
+        "</head>\n<body>\n"
+        "<h1>Call #" + html.escape(str(cid)) + " — " + html.escape(str(fname)) + " (" + html.escape(str(cdate)) + ")</h1>\n"
+        "<p><strong>Topic:</strong> " + html.escape(topic) + " | "
+        "<strong>Sentiment:</strong> " + html.escape(sentiment) + " | "
+        "<strong>Resolution:</strong> " + html.escape(resolution) + " | "
+        "<strong>Risk:</strong> " + html.escape(str(risk)) + " | "
+        "<strong>QA:</strong> " + str(qa_score) + "/100</p>\n"
+        "<p><strong>Why Risk (" + html.escape(str(risk)) + "):</strong> " + html.escape(why_risk) + "</p>\n"
+        "<p><strong>Summary:</strong> " + html.escape(summary) + "</p>\n"
+        "<p><strong>Coaching:</strong> " + html.escape(rep_note) + "</p>\n"
+        "<h3>Transcript</h3>\n<pre>" + tr_safe + "</pre>\n"
+        "</body>\n</html>"
+    )
 
     return html_doc, full_txt, pdf_printable
 
-
-st.markdown(f"""
-<style>
-header[data-testid="stHeader"] {{ height: 2.0rem; background: transparent; }}
-.stApp, .stApp p, .stApp div, .stApp label, .stApp span, .stApp li {{
-  font-family: {SANS_FONT} !important;
-}}
-[data-testid="stIconMaterial"],
-[data-testid="stSidebarCollapseButton"] *,
-[data-testid="stSidebarExpandButton"] *,
-.material-symbols-rounded,
-.material-icons {{
-  font-family: 'Material Symbols Rounded', 'Material Icons' !important;
-}}
-.stApp {{
-  background: #f7f6fc;
-  color: #0f172a;
-}}
-.block-container {{
-  padding-top: 1.3rem;
-  padding-bottom: 2.2rem;
-  max-width: 1280px;
-}}
-.studio-hdr {{
-  font-size: 1.32rem;
-  font-weight: 700;
-  color: #0f172a;
-  margin: 0;
-}}
-.studio-sub {{
-  font-size: 0.84rem;
-  color: #475569;
-  margin-top: 2px;
-}}
-.api-strip {{
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  background: #ffffff;
-  border: 1px solid #e2e8f0;
-  border-radius: 10px;
-  padding: 9px 14px;
-  margin: 10px 0 14px 0;
-  font-size: 0.85rem;
-}}
-.dot-ok {{
-  display: inline-block;
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-  background: #16a34a;
-  margin-right: 6px;
-}}
-.dot-bad {{
-  display: inline-block;
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-  background: #dc2626;
-  margin-right: 6px;
-}}
-.stepper-row {{
-  display: flex;
-  gap: 8px;
-  margin-bottom: 10px;
-  font-size: 0.82rem;
-  font-weight: 600;
-}}
-.step-done {{
-  background: #dcfce7;
-  color: #166534;
-  border: 1px solid #86efac;
-  padding: 4px 10px;
-  border-radius: 999px;
-}}
-.step-wait {{
-  background: #f1f5f9;
-  color: #475569;
-  border: 1px solid #cbd5e1;
-  padding: 4px 10px;
-  border-radius: 999px;
-}}
-.badge-chip {{
-  display: inline-block;
-  padding: 3px 9px;
-  border-radius: 999px;
-  font-size: 0.78rem;
-  font-weight: 600;
-  background: #f5f3ff;
-  color: #4c1d95;
-  border: 1px solid #ddd6fe;
-  margin-right: 6px;
-  margin-bottom: 6px;
-}}
-.alert-risk {{
-  background: #ffffff;
-  border: 1px solid #fecaca;
-  border-left: 4px solid #dc2626;
-  border-radius: 10px;
-  padding: 11px 14px;
-  margin-bottom: 12px;
-}}
-div.stButton > button, div.stDownloadButton > button {{
-  background: #6d28d9 !important;
-  color: #ffffff !important;
-  border: 1px solid #5b21b6 !important;
-  border-radius: 8px !important;
-  font-weight: 600 !important;
-}}
-</style>
-""", unsafe_allow_html=True)
 
 # 1. Header + Auto API Status Strip
 if "api_status_cache" not in st.session_state:
