@@ -356,7 +356,7 @@ st.markdown("""
 
 
   .block-container {
-    padding-top: 1rem !important;
+    padding-top: 3.4rem !important;
     padding-bottom: 2rem !important;
   }
 
@@ -455,6 +455,24 @@ st.markdown("""
     background: #dcfce7;
     color: #166534;
     border-color: #86efac;
+  }
+
+
+  .block-container {
+    padding-top: 3.4rem !important;
+  }
+  [data-testid="stHeader"] {
+    background: rgba(255, 255, 255, 0.85) !important;
+    backdrop-filter: blur(8px);
+  }
+  .meta-chip-strip span,
+  .studio-stepper-row span {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 0.76rem;
+    font-weight: 600;
   }
 
 </style>
@@ -1580,7 +1598,7 @@ with st.container(border=True):
                             st.session_state["seek_seconds"] = parse_ts_to_seconds(ts_val)
                             st.rerun()
 
-            if st.button("Re-analyse edited transcript", disabled=(st.session_state.get("editor_transcript_text", "") == st.session_state.get("last_analysed_transcript", st.session_state.get("editor_transcript_text", ""))), key="btn_reanalyse", use_container_width=True):
+            if st.button("Re-analyse edited transcript", key="reanalyse_btn", disabled=(st.session_state.get("editor_transcript_text", "") == st.session_state.get("last_analysed_transcript", st.session_state.get("editor_transcript_text", "")))):
                 with st.spinner("Transcribing… Analysing…"):
                     new_an = infer_analysis(edited_transcript, active_rec.get("file_name", "call.txt"), agent_name=active_rec.get("agent_name", "Support Desk"))
                     update_existing_call(active_rec["id"], edited_transcript, new_an)
