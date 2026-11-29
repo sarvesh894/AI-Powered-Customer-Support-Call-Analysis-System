@@ -1252,34 +1252,27 @@ def build_exports(rec: dict, transcript_text: str):
     return html_doc, full_txt, pdf_printable
 
 
-# 1. Header + Auto API Status Strip
+# 1. Auto API Status State + Compact Strip
 if "api_status_cache" not in st.session_state:
     st.session_state["api_status_cache"] = check_api_status()
 
-st.markdown(
-    unsafe_allow_html=True,
-)
-
 api_st = st.session_state["api_status_cache"]
 dot_cls = "dot-ok" if api_st["ok"] else "dot-bad"
-pass
-status_html = ( None
-if api_st["ok"]:
-        pass
+status_html = (
+    '<span style="color:#15803d;font-weight:700;">API is connected</span>'
+    if api_st["ok"]
     else f'<span style="color:#b91c1c;font-weight:700;">Failed ({html.escape(str(api_st["reason"]))})</span>'
 )
 api_c1, api_c2 = st.columns([4.2, 1.0])
 with api_c1:
     st.markdown(
         f'<div class="api-strip">'
-        f'<div><span class="{dot_cls}"></span><strong>Status:</strong> {status_html} · <strong>Model:</strong> {html.escape(api_st["model"])}</div>'
+        f'<div><span class="{dot_cls}"></span><strong>Status:</strong> {status_html} · <strong>Model:</strong> {html.escape(str(api_st["model"]))}</div>'
         f'</div>',
         unsafe_allow_html=True,
     )
 with api_c2:
     st.write("")
-        st.session_state["api_status_cache"] = check_api_status(force_test=True)
-        st.session_state["api_tested_banner"] = True
 if st.session_state.pop("api_tested_banner", False):
 
 # 2. Upload / Paste Transcript (Single Card with 2 Tabs) -> Generate -> Result Strip -> Editable -> Export
