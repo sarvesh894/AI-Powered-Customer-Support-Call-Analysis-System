@@ -475,6 +475,136 @@ st.markdown("""
     font-weight: 600;
   }
 
+
+  .block-container {
+    padding-top: 2.6rem !important;
+    padding-bottom: 2rem !important;
+  }
+
+  [data-testid="stHeader"] {
+    background: rgba(255, 255, 255, 0.88) !important;
+    backdrop-filter: blur(8px);
+  }
+
+  /* Pill tabs consistent padding & no text clipping */
+  .stTabs [data-baseweb="tab-list"] {
+    gap: 8px;
+    background: #f3e8ff;
+    padding: 6px;
+    border-radius: 999px;
+    border: 1px solid #e9d5ff;
+  }
+  .stTabs [data-baseweb="tab"] {
+    border-radius: 999px !important;
+    padding: 7px 16px !important;
+    min-width: max-content !important;
+    white-space: nowrap !important;
+    font-weight: 600 !important;
+    color: #4c1d95 !important;
+    background: transparent !important;
+  }
+  .stTabs [aria-selected="true"] {
+    background: linear-gradient(135deg, #6d28d9 0%, #7c3aed 100%) !important;
+    color: #ffffff !important;
+    box-shadow: 0 2px 8px rgba(109, 40, 217, 0.25);
+  }
+
+  /* Primary/action buttons: crisp solid purple when enabled, clear grey when disabled */
+  .stButton > button:not(:disabled),
+  .stDownloadButton > button:not(:disabled) {
+    background: linear-gradient(135deg, #6d28d9 0%, #7c3aed 100%) !important;
+    color: #ffffff !important;
+    border: 1px solid #5b21b6 !important;
+    border-radius: 10px !important;
+    font-weight: 600 !important;
+    opacity: 1 !important;
+  }
+  .stButton > button:not(:disabled):hover,
+  .stDownloadButton > button:not(:disabled):hover {
+    background: linear-gradient(135deg, #5b21b6 0%, #6d28d9 100%) !important;
+    color: #ffffff !important;
+  }
+  .stButton > button:disabled,
+  .stDownloadButton > button:disabled {
+    background: #e2e8f0 !important;
+    color: #64748b !important;
+    border: 1px solid #cbd5e1 !important;
+    box-shadow: none !important;
+    opacity: 0.9 !important;
+    cursor: not-allowed !important;
+  }
+
+  /* Outline secondary button for Re-analyse */
+  .reanalyse-secondary-wrap .stButton > button:not(:disabled) {
+    background: #ffffff !important;
+    color: #5b21b6 !important;
+    border: 1.5px solid #7c3aed !important;
+    box-shadow: none !important;
+  }
+  .reanalyse-secondary-wrap .stButton > button:not(:disabled):hover {
+    background: #f5f3ff !important;
+    color: #4c1d95 !important;
+  }
+
+  /* Result metadata chips & stepper pills */
+  .qa-meta-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 10px;
+  }
+  .qa-chip {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    background: #f3e8ff;
+    color: #4c1d95;
+    border: 1px solid #ddd6fe;
+    line-height: 1.25;
+  }
+  .qa-chip-high {
+    background: #fee2e2;
+    color: #991b1b;
+    border-color: #fecaca;
+  }
+  .qa-chip-med {
+    background: #fef3c7;
+    color: #92400e;
+    border-color: #fde68a;
+  }
+  .qa-chip-ok {
+    background: #dcfce7;
+    color: #166534;
+    border-color: #bbf7d0;
+  }
+
+  .qa-stepper-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 8px 0 10px 0;
+  }
+  .qa-step-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: 0.76rem;
+    font-weight: 600;
+    background: #f1f5f9;
+    color: #475569;
+    border: 1px solid #cbd5e1;
+  }
+  .qa-step-badge.is-done {
+    background: #dcfce7;
+    color: #166534;
+    border-color: #86efac;
+  }
+
 </style>
 """, unsafe_allow_html=True)
 
@@ -1598,7 +1728,8 @@ with st.container(border=True):
                             st.session_state["seek_seconds"] = parse_ts_to_seconds(ts_val)
                             st.rerun()
 
-            if st.button("Re-analyse edited transcript", key="reanalyse_btn", disabled=(st.session_state.get("editor_transcript_text", "") == st.session_state.get("last_analysed_transcript", st.session_state.get("editor_transcript_text", "")))):
+            st.markdown('<div class="reanalyse-secondary-wrap"></div>', unsafe_allow_html=True)
+            if st.button("Re-analyse edited transcript", key="reanalyse_edited_btn", disabled=(st.session_state.get("editor_transcript_text", "") == st.session_state.get("last_analysed_transcript", st.session_state.get("editor_transcript_text", "")))):
                 with st.spinner("Transcribing… Analysing…"):
                     new_an = infer_analysis(edited_transcript, active_rec.get("file_name", "call.txt"), agent_name=active_rec.get("agent_name", "Support Desk"))
                     update_existing_call(active_rec["id"], edited_transcript, new_an)
