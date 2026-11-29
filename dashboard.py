@@ -1227,7 +1227,7 @@ with st.container(border=True):
         action_label = clean_text(sugs_list[0]) if sugs_list else "Standardize follow-up and ticket confirmation."
         key_pair = (prob_label, action_label)
         if key_pair not in imp_map:
-            imp_map[key_pair] = {{"problem": prob_label, "calls": 0, "action": action_label}}
+            imp_map[key_pair] = {"problem": prob_label, "calls": 0, "action": action_label}
         imp_map[key_pair]["calls"] += 1
 
     top_5 = sorted(imp_map.values(), key=lambda x: x["calls"], reverse=True)[:5]
