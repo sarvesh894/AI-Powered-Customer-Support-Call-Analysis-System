@@ -1,5 +1,7 @@
-[server]
-maxUploadSize = 500
-
-[client]
-toolbarMode = "minimal"
+[theme]
+base = "light"
+primaryColor = "#7c3aed"
+backgroundColor = "#f7f6fc"
+secondaryBackgroundColor = "#ffffff"
+textColor = "#0f172a"
+font = "sans serif"

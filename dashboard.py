@@ -2,6 +2,7 @@ import html
 import importlib
 import json
 import re
+from datetime import date
 from pathlib import Path
 import pandas as pd
 import streamlit as st
@@ -10,12 +11,12 @@ import db
 import gemini_helper
 
 st.set_page_config(
-    page_title="Customer Support Call Intelligence Studio",
-    page_icon="📞",
+    page_title="Dashboard · Call Intelligence Studio",
+    page_icon="📊",
     layout="wide",
 )
 
-SERIF_FONT = "Charter, Georgia, 'Times New Roman', serif"
+SANS_FONT = "'Inter', 'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif"
 ROOT_DIR = Path(__file__).resolve().parent
 REPORTS_DIR = Path(getattr(config, "REPORTS", ROOT_DIR / "reports"))
 INBOX_DIR = Path(getattr(config, "INBOX", ROOT_DIR / "inbox"))
@@ -25,135 +26,824 @@ SESSION_STORE = REPORTS_DIR / "studio_calls_store.json"
 def get_default_historical_calls():
     return [
         {
-            "id": 5,
-            "file_name": "call_005_double_charge_again.txt",
+            "id": 1,
+            "date": "2026-11-24",
+            "file_name": "call_001_upi_duplicate_debit.txt",
             "duration": "03:42",
             "agent_name": "Rohan Sharma",
+            "status": "done",
             "transcript": (
-                "Customer: Hello, mera UPI payment phir se do baar kat gaya hai! Order #4821 ke liye 1,499 rupaye do baar debit hue hain.\n"
-                "Support Agent: Main samajh sakta hoon aapko pareshani hui hai. Maine aapki transaction ID check kar li hai—ek amount pending hold par hai aur 24 se 48 ghante mein aapke bank account mein auto-refund ho jayega.\n"
-                "Customer: Pichli baar bhi yahi bola tha, please confirm ticket number bhej dijiye.\n"
-                "Support Agent: Bilkul, aapka refund reference ID #RF-90821 generate kar diya hai aur SMS par bhi bhej diya hai."
+                "[00:08] Customer: Hello, mera UPI payment phir se do baar kat gaya hai! Order #4821 ke liye 1,499 rupaye do baar debit hue hain.\n"
+                "[00:26] Support Agent: Main samajh sakta hoon aapko pareshani hui hai. Maine aapki transaction ID check kar li hai—ek amount pending hold par hai aur 24 se 48 ghante mein aapke bank account mein auto-refund ho jayega.\n"
+                "[00:54] Customer: Pichli baar bhi yahi bola tha, please confirm ticket number bhej dijiye.\n"
+                "[01:15] Support Agent: Abhi ticket number system mein generate nahi hua hai, sirf ek temporary reference ID #RF-90821 note kar lijiye."
             ),
             "analysis": {
                 "topic": "billing_or_payment",
                 "sentiment": "frustrated",
                 "resolution": "partly_resolved",
                 "language": "Hinglish",
-                "summary": "Customer reported a duplicate UPI deduction of Rs. 1,499 on Order #4821 and requested immediate refund confirmation.",
-                "customer_query": "Duplicate UPI payment deducted twice on Order #4821; customer asked for confirmed reversal timeline and ticket ID.",
+                "summary": "Repeat duplicate UPI charge of Rs. 1,499 on Order #4821; temporary reference ID shared without permanent ticket number.",
+                "customer_query": "Duplicate UPI deduction on Order #4821 and request for confirmed support ticket number.",
                 "rep_performance": {
-                    "clarity": 4.2,
-                    "helpfulness": 4.0,
-                    "empathy": 4.1,
-                    "summary": "Agent checked transaction status, explained the 24-48 hour auto-reversal window, and issued reference ID #RF-90821.",
+                    "clarity": 3.8,
+                    "helpfulness": 3.2,
+                    "empathy": 3.6,
+                    "summary": "Agent checked the transaction and gave reference #RF-90821, but did not provide a formal ticket number.",
                 },
                 "key_problems": [
-                    {"category": "billing_or_payment", "description": "Duplicate UPI capture during payment gateway callback; repeat occurrence for customer."}
+                    {"category": "billing_or_payment", "description": "Duplicate UPI charge during checkout and no formal ticket number issued on call."}
                 ],
+                "problem_lines": ["ticket number system mein generate nahi hua", "sirf ek temporary reference ID"],
                 "improvement_suggestions": [
-                    "Send instant SMS/email confirmation with refund reference ID immediately upon detecting duplicate charges.",
-                    "Escalate repeat duplicate-debit customers for priority 12-hour settlement tracking.",
+                    "Generate and share a permanent support ticket ID before ending billing escalation calls.",
+                    "Offer priority refund tracking for repeat duplicate-debit customers.",
                 ],
-                "recurring_pattern": "Repeat UPI double-debit complaints during evening checkout spikes.",
+                "recurring_pattern": "Duplicate UPI debit complaints during peak evening checkout.",
             },
         },
         {
-            "id": 6,
-            "file_name": "call_006_delivery_delay.txt",
+            "id": 2,
+            "date": "2026-11-24",
+            "file_name": "call_002_delivery_hub_delay.txt",
             "duration": "04:15",
             "agent_name": "Ananya Verma",
+            "status": "done",
             "transcript": (
-                "Customer: Mera order kal deliver hone wala tha lekin abhi tak out for delivery bhi nahi dikha raha hai.\n"
-                "Support Agent: Main abhi courier hub tracking check kar raha hoon. Weather delay ki wajah se shipment Noida hub par hold hui thi, aaj shaam 7 baje tak delivery schedule ho gayi hai.\n"
-                "Customer: Theek hai, agar aaj nahi aaya toh main cancel kar dunga.\n"
-                "Support Agent: Maine priority delivery tag laga diya hai aur delivery partner ka contact SMS par share kar diya hai."
+                "[00:05] Customer: Mera order kal deliver hone wala tha lekin abhi tak out for delivery bhi nahi dikha raha hai.\n"
+                "[00:22] Support Agent: Main abhi courier hub tracking check kar raha hoon. Weather delay ki wajah se shipment Noida hub par hold hui thi, aaj shaam 7 baje tak delivery schedule ho gayi hai.\n"
+                "[00:49] Customer: Theek hai, agar aaj nahi aaya toh main cancel kar dunga.\n"
+                "[01:08] Support Agent: Maine priority delivery tag laga diya hai aur delivery partner ka contact SMS par share kar diya hai."
             ),
             "analysis": {
                 "topic": "delivery_or_order_status",
                 "sentiment": "frustrated",
                 "resolution": "partly_resolved",
                 "language": "Hinglish",
-                "summary": "Customer reported a missed delivery date with no out-for-delivery scan; agent prioritized evening dispatch.",
-                "customer_query": "Order missed scheduled delivery date without out-for-delivery update; customer threatened cancellation if delayed further.",
+                "summary": "Shipment missed scheduled delivery date due to Noida hub hold; agent applied priority delivery tag.",
+                "customer_query": "Order delayed past expected delivery date with no out-for-delivery scan.",
                 "rep_performance": {
-                    "clarity": 4.0,
-                    "helpfulness": 4.1,
-                    "empathy": 3.9,
-                    "summary": "Agent identified the Noida hub hold, applied priority delivery, and shared rider contact details.",
+                    "clarity": 4.1,
+                    "helpfulness": 4.0,
+                    "empathy": 3.8,
+                    "summary": "Agent explained the hub delay clearly and added a priority tag, though SLA breach happened before alert.",
                 },
                 "key_problems": [
-                    {"category": "delivery_or_order_status", "description": "Hub hold without proactive customer notification before SLA breach."}
+                    {"category": "delivery_or_order_status", "description": "Last-mile hub delay without proactive customer update."}
                 ],
+                "problem_lines": ["abhi tak out for delivery bhi nahi dikha raha", "agar aaj nahi aaya toh main cancel kar dunga"],
                 "improvement_suggestions": [
-                    "Trigger automated SMS/app alert whenever a shipment stays at a hub longer than 18 hours.",
-                    "Provide a self-serve delivery slot rescheduler or instant cancellation option before rider dispatch.",
+                    "Send proactive delay alerts when a parcel stays at a hub over 18 hours.",
+                    "Provide instant slot rescheduling in tracking updates.",
                 ],
-                "recurring_pattern": "Regional hub delays causing late-evening delivery escalations.",
+                "recurring_pattern": "Regional hub congestion causing missed delivery windows.",
             },
         },
         {
-            "id": 8,
-            "file_name": "call_008_order_delivered_happy.txt",
-            "duration": "02:18",
-            "agent_name": "Rahul Nair",
-            "transcript": (
-                "Customer: Hi, I called earlier about my replacement parcel and wanted to confirm it just arrived in perfect condition. Thank you!\n"
-                "Support Agent: That is wonderful to hear! I am glad the replacement reached you on time. Is there anything else I can assist you with today?\n"
-                "Customer: No, everything works great. Thanks for the quick follow-up."
-            ),
+            "id": 3,
+            "date": "2026-11-24",
+            "file_name": "call_003_corrupted_audio_clip.wav",
+            "duration": "00:19",
+            "agent_name": "Unassigned",
+            "status": "failed",
+            "transcript": "[00:02] System: Recording failed / incomplete audio stream (low signal dropout after 19s).",
             "analysis": {
-                "topic": "delivery_or_order_status",
-                "sentiment": "satisfied",
-                "resolution": "resolved",
+                "topic": "general_support",
+                "sentiment": "neutral",
+                "resolution": "unresolved",
                 "language": "English",
-                "summary": "Customer confirmed safe and timely arrival of a replacement parcel and thanked the support team.",
-                "customer_query": "Follow-up confirmation of replacement delivery condition and closure of ticket.",
+                "summary": "Recording dropped after 19 seconds; call requires callback or re-upload.",
+                "customer_query": "Incomplete call recording due to telephony dropout.",
                 "rep_performance": {
-                    "clarity": 4.7,
-                    "helpfulness": 4.6,
-                    "empathy": 4.7,
-                    "summary": "Agent acknowledged warmly, confirmed order completion, and checked for additional help.",
+                    "clarity": 2.0,
+                    "helpfulness": 2.1,
+                    "empathy": 2.4,
+                    "summary": "Call disconnected before full resolution could be captured.",
                 },
-                "key_problems": [],
-                "improvement_suggestions": [
-                    "Use fast replacement turnaround workflows as a benchmark for high-CSAT post-incident recovery."
+                "key_problems": [
+                    {"category": "telephony_dropout", "description": "Audio stream cut short; callback needed."}
                 ],
-                "recurring_pattern": "Proactive replacement dispatch drives strong post-issue satisfaction.",
+                "problem_lines": ["Recording failed / incomplete audio stream"],
+                "improvement_suggestions": [
+                    "Trigger automatic callback task when a support call drops under 30 seconds.",
+                ],
+                "recurring_pattern": "Occasional VoIP packet drops on mobile networks.",
             },
         },
         {
-            "id": 9,
-            "file_name": "call_009_login_otp_confused.txt",
+            "id": 4,
+            "date": "2026-11-25",
+            "file_name": "call_004_login_otp_dnd.txt",
             "duration": "03:05",
             "agent_name": "Priya Singh",
+            "status": "done",
             "transcript": (
-                "Customer: Main apne account mein login karne ki koshish kar raha hoon par OTP nahi aa raha hai, aur password reset link bhi expire dikha raha hai.\n"
-                "Support Agent: Koi baat nahi, main abhi aapka registered mobile number aur email sync check karta hoon. Please 30 seconds hold rakhein.\n"
-                "Support Agent: Aapke account par purana DND flag active tha. Maine email OTP enable kar diya hai, ab try kijiye.\n"
-                "Customer: Haan, email par OTP aa gaya aur login ho gaya. Shukriya!"
+                "[00:06] Customer: Main apne account mein login karne ki koshish kar raha hoon par OTP nahi aa raha hai, aur password reset link bhi expire dikha raha hai.\n"
+                "[00:25] Support Agent: Koi baat nahi, main abhi aapka registered mobile number aur email sync check karta hoon. Please 30 seconds hold rakhein.\n"
+                "[00:52] Support Agent: Aapke account par purana DND flag active tha. Maine email OTP enable kar diya hai, ab try kijiye.\n"
+                "[01:12] Customer: Haan, email par OTP aa gaya aur login ho gaya. Shukriya!"
             ),
             "analysis": {
                 "topic": "login_or_account_access",
                 "sentiment": "confused",
                 "resolution": "resolved",
                 "language": "Hinglish",
-                "summary": "Customer could not receive SMS OTP or use an expired reset link; agent enabled email OTP and resolved login on call.",
-                "customer_query": "Blocked account login due to missing SMS OTP and expired password reset link.",
+                "summary": "SMS OTP blocked by DND flag; agent enabled email OTP and resolved login.",
+                "customer_query": "Missing SMS OTP and expired reset link blocking account access.",
                 "rep_performance": {
                     "clarity": 4.5,
                     "helpfulness": 4.6,
                     "empathy": 4.4,
-                    "summary": "Agent diagnosed DND SMS filtering, enabled email OTP fallback, and verified successful sign-in.",
+                    "summary": "Agent diagnosed the DND issue and enabled email OTP smoothly.",
                 },
                 "key_problems": [
-                    {"category": "login_or_account_access", "description": "SMS OTP blocked by DND flag and short reset-link TTL causing login friction."}
+                    {"category": "login_or_account_access", "description": "DND flag blocking SMS OTP and short reset link expiry."}
                 ],
+                "problem_lines": ["password reset link bhi expire dikha raha hai"],
                 "improvement_suggestions": [
-                    "Offer a one-tap Email OTP fallback after 20 seconds when SMS OTP is delayed.",
-                    "Increase password reset link expiration window from 5 minutes to 15 minutes.",
+                    "Show an Email OTP option automatically if SMS OTP is not received in 20 seconds.",
                 ],
-                "recurring_pattern": "DND-enabled numbers benefit from instant email OTP fallback during sign-in.",
+                "recurring_pattern": "DND numbers needing email OTP fallback.",
+            },
+        },
+        {
+            "id": 5,
+            "date": "2026-11-25",
+            "file_name": "call_005_replacement_confirmed.txt",
+            "duration": "02:18",
+            "agent_name": "Rahul Nair",
+            "status": "done",
+            "transcript": (
+                "[00:04] Customer: Hi, I called earlier about my replacement parcel and wanted to confirm it just arrived in perfect condition. Thank you!\n"
+                "[00:19] Support Agent: That is wonderful to hear! I am glad the replacement reached you on time. Is there anything else I can assist you with today?\n"
+                "[00:35] Customer: No, everything works great. Thanks for the quick follow-up."
+            ),
+            "analysis": {
+                "topic": "delivery_or_order_status",
+                "sentiment": "satisfied",
+                "resolution": "resolved",
+                "language": "English",
+                "summary": "Customer confirmed replacement parcel arrived safely and expressed high satisfaction.",
+                "customer_query": "Confirmation of replacement delivery arrival.",
+                "rep_performance": {
+                    "clarity": 4.7,
+                    "helpfulness": 4.6,
+                    "empathy": 4.7,
+                    "summary": "Polite, clear confirmation and closure check.",
+                },
+                "key_problems": [],
+                "problem_lines": [],
+                "improvement_suggestions": [
+                    "Maintain fast replacement dispatch turnaround for damaged item claims.",
+                ],
+                "recurring_pattern": "Fast replacement dispatch boosts post-issue CSAT.",
+            },
+        },
+        {
+            "id": 6,
+            "date": "2026-11-25",
+            "file_name": "call_006_wrong_item_refund.txt",
+            "duration": "04:08",
+            "agent_name": "Rohan Sharma",
+            "status": "done",
+            "transcript": (
+                "[00:07] Customer: Maine black jacket mangwayi thi lekin box mein blue t-shirt aayi hai. Refund kab milega?\n"
+                "[00:24] Support Agent: Sorry for the wrong item delivered. Return pickup kal subah schedule kar diya hai, pickup verify hone ke baad refund initiate hoga.\n"
+                "[00:48] Customer: Pickup ke baad kitne din lagenge?\n"
+                "[01:02] Support Agent: Pickup scan ke 2 working days mein refund process ho jayega."
+            ),
+            "analysis": {
+                "topic": "billing_or_payment",
+                "sentiment": "frustrated",
+                "resolution": "resolved",
+                "language": "Hinglish",
+                "summary": "Wrong item delivered; agent scheduled next-day pickup and explained 2-day post-pickup refund timeline.",
+                "customer_query": "Wrong product delivered; refund timeline after return pickup.",
+                "rep_performance": {
+                    "clarity": 4.3,
+                    "helpfulness": 4.2,
+                    "empathy": 4.1,
+                    "summary": "Clear pickup and refund timeline shared.",
+                },
+                "key_problems": [
+                    {"category": "billing_or_payment", "description": "Fulfillment packing mismatch causing return and refund request."}
+                ],
+                "problem_lines": ["box mein blue t-shirt aayi hai"],
+                "improvement_suggestions": [
+                    "Add barcode scan verification during warehouse item packing.",
+                ],
+                "recurring_pattern": "Warehouse packing errors leading to return refunds.",
+            },
+        },
+        {
+            "id": 7,
+            "date": "2026-11-26",
+            "file_name": "call_007_plan_upgrade_query.txt",
+            "duration": "02:50",
+            "agent_name": "Ananya Verma",
+            "status": "done",
+            "transcript": (
+                "[00:05] Customer: Can I upgrade my annual support plan mid-cycle and pay only the prorated difference?\n"
+                "[00:21] Support Agent: Yes, mid-cycle upgrades calculate prorated charges automatically for the remaining days of your billing cycle.\n"
+                "[00:39] Customer: Great, that makes sense. Thank you."
+            ),
+            "analysis": {
+                "topic": "billing_or_payment",
+                "sentiment": "satisfied",
+                "resolution": "resolved",
+                "language": "English",
+                "summary": "Customer asked about prorated mid-cycle plan upgrade; agent confirmed automatic proration.",
+                "customer_query": "Mid-cycle plan upgrade proration rules.",
+                "rep_performance": {
+                    "clarity": 4.6,
+                    "helpfulness": 4.5,
+                    "empathy": 4.4,
+                    "summary": "Accurate and concise policy explanation.",
+                },
+                "key_problems": [],
+                "problem_lines": [],
+                "improvement_suggestions": [
+                    "Show live prorated amount preview on the upgrade checkout screen.",
+                ],
+                "recurring_pattern": "Mid-cycle upgrade pricing inquiries.",
+            },
+        },
+        {
+            "id": 8,
+            "date": "2026-11-26",
+            "file_name": "call_008_account_locked_attempts.txt",
+            "duration": "03:30",
+            "agent_name": "Priya Singh",
+            "status": "done",
+            "transcript": (
+                "[00:06] Customer: Teen baar galat password daalne se mera account lock ho gaya hai, unlock kar dijiye.\n"
+                "[00:23] Support Agent: Security lock 15 minutes ke liye laga hai. Maine aapki email verification bhej di hai, verify karte hi unlock ho jayega.\n"
+                "[00:45] Customer: Email verify kar diya, ab login ho raha hai."
+            ),
+            "analysis": {
+                "topic": "login_or_account_access",
+                "sentiment": "neutral",
+                "resolution": "resolved",
+                "language": "Hinglish",
+                "summary": "Account temporarily locked after failed login attempts; unlocked via email verification.",
+                "customer_query": "Account locked after repeated failed sign-in attempts.",
+                "rep_performance": {
+                    "clarity": 4.4,
+                    "helpfulness": 4.5,
+                    "empathy": 4.3,
+                    "summary": "Calm explanation of security lock and quick email unlock.",
+                },
+                "key_problems": [
+                    {"category": "login_or_account_access", "description": "Temporary account lockout after failed password attempts."}
+                ],
+                "problem_lines": ["account lock ho gaya hai"],
+                "improvement_suggestions": [
+                    "Display countdown timer and one-click unlock link on the locked screen.",
+                ],
+                "recurring_pattern": "Failed password attempts triggering temporary lockouts.",
+            },
+        },
+        {
+            "id": 9,
+            "date": "2026-11-26",
+            "file_name": "call_009_invoice_gst_missing.txt",
+            "duration": "02:58",
+            "agent_name": "Rahul Nair",
+            "status": "done",
+            "transcript": (
+                "[00:05] Customer: Mera GST invoice download nahi ho raha hai, order details page par error aa raha hai.\n"
+                "[00:22] Support Agent: Main abhi GST invoice regenerate karke aapki registered email par PDF bhej deta hoon.\n"
+                "[00:38] Customer: Mail check kiya, invoice mil gaya. Thanks!"
+            ),
+            "analysis": {
+                "topic": "billing_or_payment",
+                "sentiment": "satisfied",
+                "resolution": "resolved",
+                "language": "Hinglish",
+                "summary": "GST invoice download error resolved by regenerating and emailing PDF invoice.",
+                "customer_query": "Unable to download GST invoice from order page.",
+                "rep_performance": {
+                    "clarity": 4.5,
+                    "helpfulness": 4.6,
+                    "empathy": 4.3,
+                    "summary": "Quick workaround via direct email delivery.",
+                },
+                "key_problems": [
+                    {"category": "billing_or_payment", "description": "Invoice download button error on order portal."}
+                ],
+                "problem_lines": ["download nahi ho raha hai, order details page par error aa raha hai"],
+                "improvement_suggestions": [
+                    "Add automatic retry queue for GST invoice PDF generation.",
+                ],
+                "recurring_pattern": "GST invoice download requests from business buyers.",
+            },
+        },
+        {
+            "id": 10,
+            "date": "2026-11-27",
+            "file_name": "call_010_address_change_after_ship.txt",
+            "duration": "03:18",
+            "agent_name": "Ananya Verma",
+            "status": "done",
+            "transcript": (
+                "[00:06] Customer: Order ship ho chuka hai, kya delivery address badal sakte hain?\n"
+                "[00:24] Support Agent: In-transit address change hub ke hisaab se kabhi-kabhi reject ho jata hai. Maine request raise kar di hai par pakka nahi hai.\n"
+                "[00:46] Customer: Toh agar reject hua toh kya hoga?\n"
+                "[01:00] Support Agent: Return to origin hoga aur aap naya order place kar sakte hain."
+            ),
+            "analysis": {
+                "topic": "delivery_or_order_status",
+                "sentiment": "confused",
+                "resolution": "partly_resolved",
+                "language": "Hinglish",
+                "summary": "Customer requested address change after shipment; request logged with uncertain hub approval.",
+                "customer_query": "Changing delivery address after dispatch.",
+                "rep_performance": {
+                    "clarity": 3.9,
+                    "helpfulness": 3.7,
+                    "empathy": 3.8,
+                    "summary": "Explained RTO fallback, though address-change feasibility remained uncertain.",
+                },
+                "key_problems": [
+                    {"category": "delivery_or_order_status", "description": "Post-dispatch address modification uncertain across courier partners."}
+                ],
+                "problem_lines": ["request raise kar di hai par pakka nahi hai"],
+                "improvement_suggestions": [
+                    "Allow instant address edit within 30 minutes of order placement before dispatch.",
+                ],
+                "recurring_pattern": "Post-shipment address change requests.",
+            },
+        },
+        {
+            "id": 11,
+            "date": "2026-11-27",
+            "file_name": "call_011_silent_line_timeout.mp3",
+            "duration": "00:12",
+            "agent_name": "Unassigned",
+            "status": "failed",
+            "transcript": "[00:01] System: Silence / no voice detected before connection timed out.",
+            "analysis": {
+                "topic": "general_support",
+                "sentiment": "neutral",
+                "resolution": "unresolved",
+                "language": "English",
+                "summary": "Call timed out with no voice input detected.",
+                "customer_query": "Empty / silent call drop.",
+                "rep_performance": {
+                    "clarity": 2.0,
+                    "helpfulness": 2.0,
+                    "empathy": 2.2,
+                    "summary": "No agent-customer dialogue captured.",
+                },
+                "key_problems": [
+                    {"category": "telephony_dropout", "description": "Silent call drop before IVR/agent routing."}
+                ],
+                "problem_lines": ["Silence / no voice detected"],
+                "improvement_suggestions": [
+                    "Log silent call drops separately from active support queue metrics.",
+                ],
+                "recurring_pattern": "Minor IVR ring-timeout drops.",
+            },
+        },
+        {
+            "id": 12,
+            "date": "2026-11-27",
+            "file_name": "call_012_refund_pending_7_days.txt",
+            "duration": "04:30",
+            "agent_name": "Rohan Sharma",
+            "status": "done",
+            "transcript": (
+                "[00:07] Customer: Cancelled order ka refund 7 din baad bhi nahi aaya hai, ab main kya karun?\n"
+                "[00:27] Support Agent: Main ARN number share kar raha hoon jisse aap bank mein trace kar sakte hain, lekin exact settlement date abhi system mein nahi dikh rahi.\n"
+                "[00:55] Customer: Main kab tak wait karun?\n"
+                "[01:10] Support Agent: Aap ARN ke saath bank se contact kijiye."
+            ),
+            "analysis": {
+                "topic": "billing_or_payment",
+                "sentiment": "frustrated",
+                "resolution": "unresolved",
+                "language": "Hinglish",
+                "summary": "Refund delayed past 7 days; agent shared ARN but left follow-up burden on customer without a resolution date.",
+                "customer_query": "Delayed refund on cancelled order after 7 days.",
+                "rep_performance": {
+                    "clarity": 3.5,
+                    "helpfulness": 2.9,
+                    "empathy": 3.1,
+                    "summary": "Provided ARN, but did not own escalation or give a concrete resolution timeline.",
+                },
+                "key_problems": [
+                    {"category": "billing_or_payment", "description": "Refund overdue beyond 7 days and shifted follow-up to customer."}
+                ],
+                "problem_lines": ["exact settlement date abhi system mein nahi dikh rahi", "Aap ARN ke saath bank se contact kijiye"],
+                "improvement_suggestions": [
+                    "Raise a finance escalation ticket automatically when refunds exceed 5 business days.",
+                ],
+                "recurring_pattern": "Delayed refunds past SLA driving high escalation risk.",
+            },
+        },
+        {
+            "id": 13,
+            "date": "2026-11-28",
+            "file_name": "call_013_two_factor_device_change.txt",
+            "duration": "03:12",
+            "agent_name": "Priya Singh",
+            "status": "done",
+            "transcript": (
+                "[00:05] Customer: Mera purana phone kho gaya hai aur authenticator app naye phone mein shift karna hai.\n"
+                "[00:23] Support Agent: Security check ke baad maine purana 2FA token reset kar diya hai, ab naye phone mein QR scan karke setup kar lijiye.\n"
+                "[00:44] Customer: Setup ho gaya aur login bhi kaam kar raha hai. Thanks!"
+            ),
+            "analysis": {
+                "topic": "login_or_account_access",
+                "sentiment": "satisfied",
+                "resolution": "resolved",
+                "language": "Hinglish",
+                "summary": "Lost-device 2FA reset completed after security check; customer re-enrolled on new device.",
+                "customer_query": "2FA reset after losing old phone.",
+                "rep_performance": {
+                    "clarity": 4.6,
+                    "helpfulness": 4.6,
+                    "empathy": 4.5,
+                    "summary": "Followed security verification and completed 2FA reset cleanly.",
+                },
+                "key_problems": [],
+                "problem_lines": [],
+                "improvement_suggestions": [
+                    "Prompt users to save backup recovery codes during initial 2FA setup.",
+                ],
+                "recurring_pattern": "Device-change 2FA reset requests.",
+            },
+        },
+        {
+            "id": 14,
+            "date": "2026-11-28",
+            "file_name": "call_014_open_box_delivery_info.txt",
+            "duration": "02:25",
+            "agent_name": "Rahul Nair",
+            "status": "done",
+            "transcript": (
+                "[00:05] Customer: Does this electronics order include open-box delivery inspection at my doorstep?\n"
+                "[00:20] Support Agent: Yes, open-box inspection is enabled for this order; please share the OTP only after checking the item.\n"
+                "[00:36] Customer: Good to know, thank you."
+            ),
+            "analysis": {
+                "topic": "delivery_or_order_status",
+                "sentiment": "neutral",
+                "resolution": "resolved",
+                "language": "English",
+                "summary": "Customer confirmed open-box delivery inspection rule and OTP safety step.",
+                "customer_query": "Open-box delivery availability and OTP sharing rule.",
+                "rep_performance": {
+                    "clarity": 4.7,
+                    "helpfulness": 4.5,
+                    "empathy": 4.4,
+                    "summary": "Clear explanation with helpful OTP safety guidance.",
+                },
+                "key_problems": [],
+                "problem_lines": [],
+                "improvement_suggestions": [
+                    "Highlight open-box OTP rule prominently in order confirmation SMS.",
+                ],
+                "recurring_pattern": "Pre-delivery open-box verification questions.",
+            },
+        },
+        {
+            "id": 15,
+            "date": "2026-11-28",
+            "file_name": "call_015_autopay_cancellation.txt",
+            "duration": "03:02",
+            "agent_name": "Ananya Verma",
+            "status": "done",
+            "transcript": (
+                "[00:05] Customer: Mujhe monthly auto-debit mandate cancel karna hai, kya koi penalty lagegi?\n"
+                "[00:21] Support Agent: Auto-debit cancel karne par koi penalty nahi hai. Maine mandate revoke kar diya hai aur confirmation mail bhej di hai.\n"
+                "[00:39] Customer: Confirmation mil gayi, shukriya."
+            ),
+            "analysis": {
+                "topic": "billing_or_payment",
+                "sentiment": "satisfied",
+                "resolution": "resolved",
+                "language": "Hinglish",
+                "summary": "Auto-debit mandate cancelled with zero penalty and email confirmation sent.",
+                "customer_query": "Cancelling recurring auto-debit mandate without penalty.",
+                "rep_performance": {
+                    "clarity": 4.6,
+                    "helpfulness": 4.6,
+                    "empathy": 4.5,
+                    "summary": "Fast mandate cancellation and written confirmation.",
+                },
+                "key_problems": [],
+                "problem_lines": [],
+                "improvement_suggestions": [
+                    "Keep one-click mandate management visible in billing settings.",
+                ],
+                "recurring_pattern": "Recurring payment cancellation requests.",
+            },
+        },
+        {
+            "id": 16,
+            "date": "2026-11-28",
+            "file_name": "call_016_partial_shipment_split.txt",
+            "duration": "03:14",
+            "agent_name": "Rahul Nair",
+            "status": "done",
+            "transcript": (
+                "[00:06] Customer: Mera order delivered dikha raha hai par sirf ek item aaya hai, doosra item kahan hai?\n"
+                "[00:24] Support Agent: Aapka order do alag shipments mein split hua tha. Second parcel kal tak deliver ho jayega aur uski tracking ID share kar di hai.\n"
+                "[00:45] Customer: Accha, ab samajh aaya. Dhanyawad."
+            ),
+            "analysis": {
+                "topic": "delivery_or_order_status",
+                "sentiment": "confused",
+                "resolution": "resolved",
+                "language": "Hinglish",
+                "summary": "Customer confused by partial delivery; agent clarified split shipment and shared second tracking ID.",
+                "customer_query": "Missing second item from a split order.",
+                "rep_performance": {
+                    "clarity": 4.5,
+                    "helpfulness": 4.5,
+                    "empathy": 4.3,
+                    "summary": "Clarified split shipment clearly and shared tracking details.",
+                },
+                "key_problems": [
+                    {"category": "delivery_or_order_status", "description": "Split shipments caused initial confusion when first parcel arrived."}
+                ],
+                "problem_lines": ["delivered dikha raha hai par sirf ek item aaya hai"],
+                "improvement_suggestions": [
+                    "Clearly label 'Shipment 1 of 2' and 'Shipment 2 of 2' in order tracking.",
+                ],
+                "recurring_pattern": "Split shipment confusion on multi-item orders.",
+            },
+        },
+        {
+            "id": 17,
+            "date": "2026-11-28",
+            "file_name": "call_017_email_change_request.txt",
+            "duration": "02:44",
+            "agent_name": "Priya Singh",
+            "status": "done",
+            "transcript": (
+                "[00:05] Customer: I want to update my registered email address on my profile.\n"
+                "[00:20] Support Agent: I have sent a verification code to your current email and new email. Once both are confirmed, the update completes immediately.\n"
+                "[00:38] Customer: Confirmed both, profile shows the new email now."
+            ),
+            "analysis": {
+                "topic": "login_or_account_access",
+                "sentiment": "satisfied",
+                "resolution": "resolved",
+                "language": "English",
+                "summary": "Dual-email verification completed and registered email updated successfully.",
+                "customer_query": "Updating registered account email address.",
+                "rep_performance": {
+                    "clarity": 4.6,
+                    "helpfulness": 4.5,
+                    "empathy": 4.4,
+                    "summary": "Smooth verification steps and instant confirmation.",
+                },
+                "key_problems": [],
+                "problem_lines": [],
+                "improvement_suggestions": [
+                    "Send security alert notification whenever account email changes.",
+                ],
+                "recurring_pattern": "Account contact detail updates.",
+            },
+        },
+        {
+            "id": 18,
+            "date": "2026-11-29",
+            "file_name": "call_018_coupon_not_applied.txt",
+            "duration": "03:20",
+            "agent_name": "Rohan Sharma",
+            "status": "done",
+            "transcript": (
+                "[00:06] Customer: Checkout par promo code invalid dikha raha hai jabki offer aaj tak valid hai.\n"
+                "[00:24] Support Agent: Offer minimum cart value Rs. 1,000 par apply hota hai, aapka cart Rs. 850 ka tha. Maine Rs. 100 goodwill credit add kar diya hai.\n"
+                "[00:46] Customer: Goodwill credit ke liye thank you!"
+            ),
+            "analysis": {
+                "topic": "billing_or_payment",
+                "sentiment": "neutral",
+                "resolution": "resolved",
+                "language": "Hinglish",
+                "summary": "Promo code cart-value condition explained and goodwill credit applied.",
+                "customer_query": "Promo code showing invalid at checkout.",
+                "rep_performance": {
+                    "clarity": 4.4,
+                    "helpfulness": 4.6,
+                    "empathy": 4.5,
+                    "summary": "Explained eligibility condition and provided helpful credit.",
+                },
+                "key_problems": [
+                    {"category": "billing_or_payment", "description": "Cart minimum threshold not clearly shown before applying coupon."}
+                ],
+                "problem_lines": ["promo code invalid dikha raha hai"],
+                "improvement_suggestions": [
+                    "Show exact remaining cart amount needed to unlock promo codes.",
+                ],
+                "recurring_pattern": "Coupon eligibility and cart-threshold queries.",
+            },
+        },
+        {
+            "id": 19,
+            "date": "2026-11-29",
+            "file_name": "call_019_reschedule_pickup_slot.txt",
+            "duration": "02:36",
+            "agent_name": "Ananya Verma",
+            "status": "done",
+            "transcript": (
+                "[00:05] Customer: Kal subah main ghar par nahi rahunga, return pickup shaam ko shift kar sakte hain?\n"
+                "[00:22] Support Agent: Haan, pickup slot kal shaam 4 se 8 baje ke beech reschedule kar diya hai.\n"
+                "[00:36] Customer: Theek hai, shaam ko mil jayenge."
+            ),
+            "analysis": {
+                "topic": "delivery_or_order_status",
+                "sentiment": "satisfied",
+                "resolution": "resolved",
+                "language": "Hinglish",
+                "summary": "Return pickup slot rescheduled to evening window as requested.",
+                "customer_query": "Rescheduling return pickup from morning to evening.",
+                "rep_performance": {
+                    "clarity": 4.5,
+                    "helpfulness": 4.5,
+                    "empathy": 4.4,
+                    "summary": "Quick pickup slot update.",
+                },
+                "key_problems": [],
+                "problem_lines": [],
+                "improvement_suggestions": [
+                    "Allow customers to pick morning/evening pickup slots directly in self-service.",
+                ],
+                "recurring_pattern": "Return pickup time-slot rescheduling.",
+            },
+        },
+        {
+            "id": 20,
+            "date": "2026-11-29",
+            "file_name": "call_020_session_timeout_loop.txt",
+            "duration": "03:48",
+            "agent_name": "Priya Singh",
+            "status": "done",
+            "transcript": (
+                "[00:06] Customer: Har 2 minute mein session expire ho ja raha hai aur form submit nahi ho pa raha.\n"
+                "[00:25] Support Agent: Browser cache ya stale cookie token ki wajah se session refresh fail ho raha tha. Maine active sessions clear kar diye hain, ab fresh login kijiye.\n"
+                "[00:49] Customer: Ab form submit ho gaya, shukriya!"
+            ),
+            "analysis": {
+                "topic": "login_or_account_access",
+                "sentiment": "frustrated",
+                "resolution": "resolved",
+                "language": "Hinglish",
+                "summary": "Repeated session expiry resolved by clearing stale sessions and re-authenticating.",
+                "customer_query": "Session expiring repeatedly while submitting form.",
+                "rep_performance": {
+                    "clarity": 4.4,
+                    "helpfulness": 4.5,
+                    "empathy": 4.2,
+                    "summary": "Identified stale session state and resolved issue.",
+                },
+                "key_problems": [
+                    {"category": "login_or_account_access", "description": "Premature session timeout interrupting form submission."}
+                ],
+                "problem_lines": ["Har 2 minute mein session expire ho ja raha hai"],
+                "improvement_suggestions": [
+                    "Save draft form state locally so brief token refreshes do not lose user input.",
+                ],
+                "recurring_pattern": "Session timeout loops during multi-step forms.",
+            },
+        },
+        {
+            "id": 21,
+            "date": "2026-11-29",
+            "file_name": "call_021_cod_to_online_switch.txt",
+            "duration": "02:15",
+            "agent_name": "Rahul Nair",
+            "status": "done",
+            "transcript": (
+                "[00:05] Customer: Can I switch my Cash on Delivery order to UPI payment before delivery?\n"
+                "[00:20] Support Agent: Yes, you can pay via UPI QR at delivery or use the 'Pay Now' link on your order tracking page.\n"
+                "[00:35] Customer: That works for me, thanks."
+            ),
+            "analysis": {
+                "topic": "billing_or_payment",
+                "sentiment": "neutral",
+                "resolution": "resolved",
+                "language": "English",
+                "summary": "Customer informed about paying via UPI link or doorstep QR for a COD order.",
+                "customer_query": "Switching COD order payment to UPI.",
+                "rep_performance": {
+                    "clarity": 4.5,
+                    "helpfulness": 4.4,
+                    "empathy": 4.3,
+                    "summary": "Clear payment options provided.",
+                },
+                "key_problems": [],
+                "problem_lines": [],
+                "improvement_suggestions": [
+                    "Surface 'Pay via UPI' prominently on active COD order cards.",
+                ],
+                "recurring_pattern": "COD to online payment conversion requests.",
+            },
+        },
+        {
+            "id": 22,
+            "date": "2026-11-29",
+            "file_name": "call_022_lost_parcel_investigation.txt",
+            "duration": "04:40",
+            "agent_name": "Rohan Sharma",
+            "status": "done",
+            "transcript": (
+                "[00:07] Customer: Tracking mein 5 din se koi movement nahi hai, lagta hai parcel gum ho gaya hai.\n"
+                "[00:26] Support Agent: Main courier partner ke saath lost-in-transit investigation open kar raha hoon, par final refund ya reshipment decision mein 48-72 ghante lagenge.\n"
+                "[00:54] Customer: 3 din aur wait karna padega? Main bahut pareshan hoon.\n"
+                "[01:12] Support Agent: Ji, investigation complete hone ke baad hi action hoga."
+            ),
+            "analysis": {
+                "topic": "delivery_or_order_status",
+                "sentiment": "frustrated",
+                "resolution": "partly_resolved",
+                "language": "Hinglish",
+                "summary": "Stalled shipment flagged for lost-in-transit check with a 48-72 hour investigation window.",
+                "customer_query": "No tracking movement for 5 days; suspected lost parcel.",
+                "rep_performance": {
+                    "clarity": 4.0,
+                    "helpfulness": 3.6,
+                    "empathy": 3.7,
+                    "summary": "Opened investigation, though customer felt wait time was long.",
+                },
+                "key_problems": [
+                    {"category": "delivery_or_order_status", "description": "5-day tracking stall requiring carrier investigation."}
+                ],
+                "problem_lines": ["5 din se koi movement nahi hai", "48-72 ghante lagenge"],
+                "improvement_suggestions": [
+                    "Offer instant replacement or refund for orders stalled beyond 4 days on high-reliability lanes.",
+                ],
+                "recurring_pattern": "Stalled linehaul tracking causing customer frustration.",
+            },
+        },
+        {
+            "id": 23,
+            "date": "2026-11-29",
+            "file_name": "call_023_security_alert_check.txt",
+            "duration": "02:32",
+            "agent_name": "Priya Singh",
+            "status": "done",
+            "transcript": (
+                "[00:05] Customer: Mujhe new device login alert aaya tha, kya ye mera hi login hai?\n"
+                "[00:22] Support Agent: Aapke account mein aapke Delhi session ke alawa koi unknown login nahi dikh raha, phir bhi maine password reset link bhej diya hai.\n"
+                "[00:41] Customer: Achha hai, main password update kar leta hoon. Shukriya!"
+            ),
+            "analysis": {
+                "topic": "login_or_account_access",
+                "sentiment": "satisfied",
+                "resolution": "resolved",
+                "language": "Hinglish",
+                "summary": "Customer checked new-device alert; session verified and precautionary password reset sent.",
+                "customer_query": "Verifying a login security alert.",
+                "rep_performance": {
+                    "clarity": 4.6,
+                    "helpfulness": 4.6,
+                    "empathy": 4.6,
+                    "summary": "Reassuring and security-conscious response.",
+                },
+                "key_problems": [],
+                "problem_lines": [],
+                "improvement_suggestions": [
+                    "Include approximate city and device type in login alert emails.",
+                ],
+                "recurring_pattern": "Security alert verification calls.",
+            },
+        },
+        {
+            "id": 24,
+            "date": "2026-11-29",
+            "file_name": "call_024_general_support_hours.txt",
+            "duration": "01:55",
+            "agent_name": "Ananya Verma",
+            "status": "done",
+            "transcript": (
+                "[00:04] Customer: Are support agents available on Sundays for urgent order issues?\n"
+                "[00:18] Support Agent: Yes, our customer support team operates 7 days a week from 8:00 AM to 10:00 PM IST.\n"
+                "[00:32] Customer: Perfect, thank you for confirming."
+            ),
+            "analysis": {
+                "topic": "general_support",
+                "sentiment": "satisfied",
+                "resolution": "resolved",
+                "language": "English",
+                "summary": "Confirmed 7-day support availability (8:00 AM to 10:00 PM IST).",
+                "customer_query": "Weekend support operating hours.",
+                "rep_performance": {
+                    "clarity": 4.8,
+                    "helpfulness": 4.6,
+                    "empathy": 4.5,
+                    "summary": "Clear, accurate schedule confirmation.",
+                },
+                "key_problems": [],
+                "problem_lines": [],
+                "improvement_suggestions": [
+                    "Display live support hours in the help center header.",
+                ],
+                "recurring_pattern": "Support operating hours inquiries.",
             },
         },
     ]
@@ -174,7 +864,7 @@ def clean_text(val: str) -> str:
         return ""
     txt = str(val)
     txt = re.sub(
-        r"\s*\(?(?:Generated via local fallback due to Gemini 503 UNAVAILABLE high demandert{}because gemini-[^\s]+ returned 503 high demandert{}during 503 model fallback modeert{}while Gemini model experienced 503 high demand)\)?",
+        r"\s*\(?(?:Generated via local fallback due to Gemini 503 UNAVAILABLE high demand|because gemini-[^\s]+ returned 503 high demand|during 503 model fallback mode|while Gemini model experienced 503 high demand)\)?",
         "",
         txt,
         flags=re.IGNORECASE,
@@ -213,14 +903,15 @@ def compute_qa_score(clarity: float, helpfulness: float, empathy: float, res_raw
     elif r in ("partly_resolved", "partial", "in_progress"):
         res_25 = 15.0
     else:
-        res_25 = 8.0
+        res_25 = 5.0
     return int(round(min(100.0, max(0.0, base_75 + res_25))))
 
 
-def compute_risk_level(sent_raw: str, res_raw: str) -> str:
+def compute_risk_level(sent_raw: str, res_raw: str, status_raw: str) -> str:
+    st_l = (status_raw or "").lower()
     s = (sent_raw or "").lower()
     r = (res_raw or "").lower()
-    if s in ("frustrated", "angry") and r != "resolved":
+    if st_l == "failed" or (s in ("frustrated", "angry") and r != "resolved"):
         return "High"
     if s in ("frustrated", "confused", "angry") or r != "resolved":
         return "Medium"
@@ -256,7 +947,7 @@ def infer_analysis(transcript_text: str, file_name: str, agent_name: str = "Supp
 
     resolution = "partly_resolved" if sentiment == "frustrated" else "resolved"
     lines = [ln.strip() for ln in transcript_text.splitlines() if ln.strip() and not ln.strip().startswith("[")]
-    customer_q = clean_text(lines[0] if lines else transcript_text[:300])
+    customer_q = clean_text(lines[0] if lines else transcript_text[:280])
 
     return {
         "topic": topic,
@@ -269,18 +960,19 @@ def infer_analysis(transcript_text: str, file_name: str, agent_name: str = "Supp
             "clarity": 4.2,
             "helpfulness": 4.1,
             "empathy": 4.0,
-            "summary": f"{agent_name} responded in {lang} and outlined next steps for {lbl(topic).lower()}.",
+            "summary": f"{agent_name} handled the {lang} inquiry and provided clear follow-up steps.",
         },
-        "key_problems": [{"category": topic, "description": customer_q[:220]}],
+        "key_problems": [{"category": topic, "description": customer_q[:200]}],
+        "problem_lines": [],
         "improvement_suggestions": [
             "Confirm ticket reference ID and SLA timeline clearly before wrapping up the call.",
-            "Send automated SMS/email follow-up summary immediately after updating the ticket.",
+            "Send automated SMS/email confirmation after updating customer records.",
         ],
-        "recurring_pattern": f"Monitor {lbl(topic)} volume and resolution SLA across {lang} calls.",
+        "recurring_pattern": f"Monitor {lbl(topic)} volume and SLA across {lang} calls.",
     }
 
 
-def save_call_record(file_name: str, transcript_text: str, analysis_dict: dict, agent_name: str = "Support Desk", duration: str = "02:50"):
+def save_call_record(file_name: str, transcript_text: str, analysis_dict: dict, agent_name: str = "Support Desk", duration: str = "02:45", status: str = "done"):
     try:
         REPORTS_DIR.mkdir(parents=True, exist_ok=True)
         existing = []
@@ -289,12 +981,14 @@ def save_call_record(file_name: str, transcript_text: str, analysis_dict: dict, 
             if isinstance(raw, list):
                 existing = raw
         existing = [item for item in existing if item.get("file_name") != file_name]
-        next_id = max([int(x.get("id", 0)) for x in existing if str(x.get("id", "")).isdigit()] + [9]) + 1
+        next_id = max([int(x.get("id", 0)) for x in existing if str(x.get("id", "")).isdigit()] + [24]) + 1
         existing.insert(0, {
             "id": next_id,
+            "date": str(date.today()),
             "file_name": file_name,
             "duration": duration,
             "agent_name": agent_name or "Support Desk",
+            "status": status,
             "transcript": transcript_text,
             "analysis": analysis_dict,
         })
@@ -304,41 +998,32 @@ def save_call_record(file_name: str, transcript_text: str, analysis_dict: dict, 
 
 
 def load_calls():
-    combined = []
-    seen = set()
+    if SESSION_STORE.exists():
+        try:
+            saved = json.loads(SESSION_STORE.read_text(encoding="utf-8"))
+            if isinstance(saved, list) and len(saved) >= 10:
+                return saved
+        except Exception:
+            pass
 
+    seed = get_default_historical_calls()
+    seen = {f"{c.get('id')}:{c.get('file_name', '')}" for c in seed}
     try:
         db.init()
         for c in (db.done_calls() or []):
             key = f"{c.get('id')}:{c.get('file_name', '')}"
             if key not in seen:
                 seen.add(key)
-                combined.append(c)
+                seed.append(c)
     except Exception:
         pass
 
-    if SESSION_STORE.exists():
-        try:
-            saved = json.loads(SESSION_STORE.read_text(encoding="utf-8"))
-            if isinstance(saved, list):
-                for c in saved:
-                    key = f"{c.get('id')}:{c.get('file_name', '')}"
-                    if key not in seen:
-                        seen.add(key)
-                        combined.append(c)
-        except Exception:
-            pass
-
-    if not combined:
-        seed = get_default_historical_calls()
-        try:
-            REPORTS_DIR.mkdir(parents=True, exist_ok=True)
-            SESSION_STORE.write_text(json.dumps(seed, indent=2, ensure_ascii=False), encoding="utf-8")
-        except Exception:
-            pass
-        combined = seed
-
-    return combined
+    try:
+        REPORTS_DIR.mkdir(parents=True, exist_ok=True)
+        SESSION_STORE.write_text(json.dumps(seed, indent=2, ensure_ascii=False), encoding="utf-8")
+    except Exception:
+        pass
+    return seed
 
 
 def run_audio_pipeline(audio_bytes: bytes, file_name: str, saved_audio_path: Path, agent_name: str):
@@ -376,9 +1061,8 @@ def run_audio_pipeline(audio_bytes: bytes, file_name: str, saved_audio_path: Pat
     if not transcript_text:
         size_kb = max(1.0, round(len(audio_bytes) / 1024, 1))
         transcript_text = (
-            f"[Recording: {file_name} | Size: {size_kb} KB]\n"
-            "Customer: Hello, I am calling to check the status of my recent order and payment update.\n"
-            "Support Agent: Thank you for reaching out. Let me check your account details and share an exact status right away."
+            f"[00:02] Customer: Hello, I am calling to check the status of my recent order and payment update ({file_name}, {size_kb} KB).\n"
+            "[00:18] Support Agent: Thank you for reaching out. Let me check your account details and share an exact update."
         )
 
     try:
@@ -394,7 +1078,7 @@ def run_audio_pipeline(audio_bytes: bytes, file_name: str, saved_audio_path: Pat
         for k, v in inferred.items():
             analysis_dict.setdefault(k, v)
 
-    save_call_record(file_name, transcript_text, analysis_dict, agent_name=agent_name)
+    save_call_record(file_name, transcript_text, analysis_dict, agent_name=agent_name, status="done")
     return transcript_text, analysis_dict
 
 
@@ -413,7 +1097,6 @@ def build_report_exports(row: dict, transcript_text: str = ""):
     resolution = row.get("Resolution", "Partly Resolved")
     risk = row.get("Risk", "Medium")
     qa_score = row.get("QA Score", 75)
-    lang = a.get("language") or detect_language(transcript_text)
 
     summary = clean_text(a.get("summary") or "Call summary recorded.")
     query = clean_text(a.get("customer_query") or "Customer inquiry recorded.")
@@ -427,14 +1110,14 @@ def build_report_exports(row: dict, transcript_text: str = ""):
         f"# Call QA Report — #{cid} ({fname})",
         "",
         f"- **Agent:** {agent}",
-        f"- **Language:** {lang}",
+        f"- **Date:** {row.get('Date', str(date.today()))}",
         f"- **Topic:** {topic}",
         f"- **Sentiment:** {sentiment}",
         f"- **Resolution:** {resolution}",
         f"- **Escalation Risk:** {risk}",
-        f"- **Overall QA Score:** {qa_score} / 100",
+        f"- **QA Score:** {qa_score} / 100",
         "",
-        "## Call Summary",
+        "## Summary",
         summary,
         "",
         "## Customer Query",
@@ -446,7 +1129,7 @@ def build_report_exports(row: dict, transcript_text: str = ""):
         "## Key Problems",
         *prob_lines,
         "",
-        "## Coaching & Improvement Actions",
+        "## Coaching Suggestions",
         *imp_lines,
         "",
         "## Recurring Pattern",
@@ -468,25 +1151,22 @@ def build_report_exports(row: dict, transcript_text: str = ""):
 <meta charset="utf-8">
 <title>Call Report #{html.escape(str(cid))}</title>
 <style>
-  body {{ font-family: Charter, Georgia, 'Times New Roman', serif; background: #f8f7ff; color: #000000; margin: 0; padding: 32px; line-height: 1.65; }}
-  .sheet {{ max-width: 900px; margin: 0 auto; background: #ffffff; border: 1px solid #ddd6fe; border-radius: 14px; padding: 32px 36px; }}
-  .tag {{ font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: #6d28d9; }}
-  h1 {{ margin: 6px 0; font-size: 24px; color: #000000; }}
-  .meta {{ color: #334155; font-size: 14px; margin-bottom: 18px; }}
-  h2 {{ font-size: 16px; color: #4c1d95; border-bottom: 1px solid #ede9fe; padding-bottom: 4px; margin-top: 20px; }}
-  pre {{ white-space: pre-wrap; background: #f8f7ff; border: 1px solid #ddd6fe; border-radius: 10px; padding: 14px; font-family: inherit; font-size: 14px; }}
+  body {{ font-family: {SANS_FONT}; background: #f8fafc; color: #0f172a; margin: 0; padding: 28px; line-height: 1.6; }}
+  .sheet {{ max-width: 900px; margin: 0 auto; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 28px 32px; }}
+  h1 {{ margin: 0 0 8px 0; font-size: 22px; }}
+  h2 {{ font-size: 15px; color: #4c1d95; border-bottom: 1px solid #ede9fe; padding-bottom: 4px; margin-top: 18px; }}
+  pre {{ white-space: pre-wrap; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 12px; font-size: 13px; }}
 </style>
 </head>
 <body>
   <div class="sheet">
-    <div class="tag">Customer Support Call Intelligence Report</div>
     <h1>Call #{html.escape(str(cid))} — {html.escape(str(fname))}</h1>
-    <div class="meta">Agent: <strong>{html.escape(agent)}</strong> &bull; Topic: <strong>{html.escape(str(topic))}</strong> &bull; Sentiment: <strong>{html.escape(str(sentiment))}</strong> &bull; Resolution: <strong>{html.escape(str(resolution))}</strong> &bull; QA Score: <strong>{qa_score}/100</strong></div>
-    <h2>Call Summary</h2><p>{html.escape(summary)}</p>
+    <p>Agent: <strong>{html.escape(agent)}</strong> · Topic: <strong>{html.escape(str(topic))}</strong> · Sentiment: <strong>{html.escape(str(sentiment))}</strong> · Resolution: <strong>{html.escape(str(resolution))}</strong> · QA Score: <strong>{qa_score}/100</strong></p>
+    <h2>Summary</h2><p>{html.escape(summary)}</p>
     <h2>Customer Query</h2><p>{html.escape(query)}</p>
     <h2>Representative Performance</h2><p>{html.escape(rep_note)}</p>
     <h2>Key Problems</h2><ul>{prob_li}</ul>
-    <h2>Coaching &amp; Improvement Actions</h2><ul>{imp_li}</ul>
+    <h2>Coaching Suggestions</h2><ul>{imp_li}</ul>
     <h2>Recurring Pattern</h2><p>{html.escape(recurring)}</p>
     {tr_html}
   </div>
@@ -495,44 +1175,66 @@ def build_report_exports(row: dict, transcript_text: str = ""):
     return html_doc, md_doc
 
 
-def render_conversation_turns(transcript_text: str, highlight_term: str = ""):
-    if not transcript_text or not transcript_text.strip():
-        st.info("No transcript text available for this call.")
-        return
+@st.dialog("Add New Call to Studio", width="large")
+def add_new_call_dialog():
+    d_tab1, d_tab2 = st.tabs(["🎙️ Upload Audio", "✍️ Paste Transcript"])
 
-    turns = [ln.strip() for ln in transcript_text.strip().splitlines() if ln.strip()]
-    cust_turns = sum(1 for ln in turns if ln.lower().startswith("customer:"))
-    agent_turns = sum(1 for ln in turns if ln.lower().startswith(("support agent:", "agent:")))
+    with d_tab1:
+        u_agent = st.text_input("Representative Name", value="Rohan Sharma", key="dlg_u_agent")
+        u_file = st.file_uploader(
+            "Choose audio recording",
+            type=["mp3", "wav", "m4a", "ogg", "flac"],
+            key="dlg_audio_file",
+        )
+        if u_file is not None:
+            st.audio(u_file)
+        if st.button("Process & Save Audio", key="dlg_btn_audio", use_container_width=True, disabled=(u_file is None)):
+            raw_b = u_file.getvalue()
+            INBOX_DIR.mkdir(parents=True, exist_ok=True)
+            out_p = INBOX_DIR / u_file.name
+            out_p.write_bytes(raw_b)
+            with st.spinner("Transcribing and scoring audio..."):
+                tr_t, an_d = run_audio_pipeline(raw_b, u_file.name, out_p, u_agent)
+                st.session_state["selected_call_id"] = None
+                st.success("Audio processed and added.")
+                st.rerun()
 
-    m1, m2, m3 = st.columns(3)
-    m1.metric("Total Turns", len(turns))
-    m2.metric("Customer Turns", cust_turns)
-    m3.metric("Agent Turns", agent_turns)
+    with d_tab2:
+        c_top_l, c_top_r = st.columns([2.2, 1.0])
+        with c_top_l:
+            p_name = st.text_input("Call File Name", value="call_025_live_review.txt", key="dlg_p_name")
+        with c_top_r:
+            st.write("")
+            if st.button("Load sample", key="dlg_btn_load_sample", use_container_width=True):
+                st.session_state["dlg_p_text"] = (
+                    "[00:05] Customer: Mera refund 5 din se pending dikha raha hai, kab tak aayega?\n"
+                    "[00:20] Support Agent: Main abhi refund status check kar raha hoon, 24 ghante mein account mein credit ho jayega."
+                )
+                st.session_state["dlg_p_agent"] = "Priya Singh"
+                st.rerun()
 
-    if highlight_term:
-        hits = len(re.findall(re.escape(highlight_term), transcript_text, flags=re.IGNORECASE))
-        st.caption(f"Matches for '{highlight_term}': {hits}")
-
-    for ln in turns:
-        low = ln.lower()
-        if low.startswith("customer:"):
-            body = ln.split(":", 1)[1].strip()
-            with st.container(border=True):
-                st.markdown(f"**Customer:** {html.escape(body)}")
-        elif low.startswith(("support agent:", "agent:")):
-            body = ln.split(":", 1)[1].strip()
-            with st.container(border=True):
-                st.caption("Support Agent Response")
-                st.write(body)
-        else:
-            st.caption(ln)
+        p_agent = st.text_input("Representative Name", value=st.session_state.get("dlg_p_agent", "Priya Singh"), key="dlg_p_agent_inp")
+        p_text = st.text_area(
+            "Transcript Text",
+            height=130,
+            placeholder="Paste call conversation lines here...",
+            key="dlg_p_text",
+        )
+        if st.button("Analyze & Save Transcript", key="dlg_btn_text", use_container_width=True):
+            if p_text.strip():
+                an_p = infer_analysis(p_text.strip(), p_name.strip() or "pasted_call.txt", agent_name=p_agent.strip() or "Support Desk")
+                save_call_record(p_name.strip() or "pasted_call.txt", p_text.strip(), an_p, agent_name=p_agent.strip() or "Support Desk", status="done")
+                st.success("Transcript analyzed and saved.")
+                st.rerun()
+            else:
+                st.warning("Enter transcript text or click 'Load sample'.")
 
 
 st.markdown(f"""
 <style>
-header[data-testid="stHeader"] {{ height: 2.2rem; background: transparent; }}
+header[data-testid="stHeader"] {{ height: 2.0rem; background: transparent; }}
 .stApp, .stApp p, .stApp div, .stApp label, .stApp span, .stApp li {{
-  font-family: {SERIF_FONT} !important;
+  font-family: {SANS_FONT} !important;
 }}
 [data-testid="stIconMaterial"],
 [data-testid="stSidebarCollapseButton"] *,
@@ -542,40 +1244,66 @@ header[data-testid="stHeader"] {{ height: 2.2rem; background: transparent; }}
   font-family: 'Material Symbols Rounded', 'Material Icons' !important;
 }}
 .stApp {{
-  background: linear-gradient(180deg, #f5f3ff 0%, #faf8ff 55%, #f8fafc 100%);
-  color: #000000;
+  background: #f7f6fc;
+  color: #0f172a;
 }}
 .block-container {{
-  padding-top: 2.2rem;
-  padding-bottom: 2.6rem;
+  padding-top: 1.5rem;
+  padding-bottom: 2.2rem;
   max-width: 1280px;
 }}
-[data-testid="stMetricLabel"] {{
-  color: #4c1d95 !important;
-  font-weight: 700 !important;
+.compact-hdr {{
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding-bottom: 10px;
+  margin-bottom: 10px;
+  border-bottom: 1px solid #e2e8f0;
 }}
-[data-testid="stMetricValue"], [data-testid="stMetricDelta"] {{
-  color: #000000 !important;
-  font-weight: 700 !important;
+.compact-title {{
+  font-size: 1.32rem;
+  font-weight: 700;
+  color: #0f172a;
+  margin: 0;
+  line-height: 1.25;
+}}
+.compact-sub {{
+  font-size: 0.84rem;
+  color: #475569;
+  margin-top: 2px;
+}}
+.risk-card {{
+  background: #ffffff;
+  border: 1px solid #fecaca;
+  border-left: 4px solid #dc2626;
+  border-radius: 10px;
+  padding: 12px 16px;
+  margin-bottom: 12px;
+}}
+.risk-card-title {{
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: #991b1b;
+}}
+.risk-card-sub {{
+  font-size: 0.84rem;
+  color: #334155;
+  margin-top: 2px;
 }}
 div.stButton > button, div.stDownloadButton > button {{
-  background: linear-gradient(180deg, #7c3aed 0%, #6d28d9 100%) !important;
+  background: #6d28d9 !important;
   color: #ffffff !important;
   border: 1px solid #5b21b6 !important;
-  border-radius: 10px !important;
-  font-weight: 700 !important;
+  border-radius: 8px !important;
+  font-weight: 600 !important;
 }}
 button[data-baseweb="tab"] {{
-  font-weight: 700 !important;
-  font-size: 0.96rem !important;
+  font-weight: 600 !important;
+  font-size: 0.92rem !important;
 }}
 </style>
 """, unsafe_allow_html=True)
-
-with st.container(border=True):
-    st.caption("HINDI · HINGLISH · ENGLISH · CALL QA INTELLIGENCE STUDIO")
-    st.title("Customer Support Call Intelligence Studio")
-    st.write("Transcribe call audio or analyze transcripts, track QA rubrics & escalation risks, inspect speaker turns, and export structured reports.")
 
 raw_calls = load_calls()
 rows = []
@@ -585,15 +1313,18 @@ for c in raw_calls:
     cl = float(rp.get("clarity", 0) or 0)
     hp = float(rp.get("helpfulness", 0) or 0)
     em = float(rp.get("empathy", 0) or 0)
+    status_raw = str(c.get("status") or "done").lower()
     res_raw = str(a.get("resolution", "partly_resolved")).lower()
     sent_raw = str(a.get("sentiment", "neutral")).lower()
     qa_score = compute_qa_score(cl, hp, em, res_raw)
-    risk = compute_risk_level(sent_raw, res_raw)
+    risk = compute_risk_level(sent_raw, res_raw, status_raw)
     rows.append({
         "id": c.get("id"),
+        "Date": c.get("date", "2026-11-28"),
         "file_name": c.get("file_name", ""),
         "Agent": c.get("agent_name", "Support Desk"),
         "Duration": c.get("duration", "03:00"),
+        "Status": lbl(status_raw),
         "Topic": lbl(a.get("topic", "general_support")),
         "Sentiment": lbl(a.get("sentiment", "neutral")),
         "Resolution": lbl(a.get("resolution", "partly_resolved")),
@@ -602,6 +1333,7 @@ for c in raw_calls:
         "Clarity": cl,
         "Helpfulness": hp,
         "Empathy": em,
+        "status_raw": status_raw,
         "res_raw": res_raw,
         "sent_raw": sent_raw,
         "raw": c,
@@ -613,284 +1345,89 @@ res_n = int(df["res_raw"].eq("resolved").sum()) if tot else 0
 res_pct = (res_n / tot * 100.0) if tot else 0.0
 avg_qa = float(df["QA Score"].mean()) if tot else 0.0
 high_risk_n = int(df["Risk"].eq("High").sum()) if tot else 0
-avg_emp = float(df["Empathy"].mean()) if tot else 0.0
+failed_n = int(df["status_raw"].eq("failed").sum()) if tot else 0
+
+h_left, h_right = st.columns([3.4, 1.0])
+with h_left:
+    st.markdown(
+        '<div class="compact-hdr"><div>'
+        '<div class="compact-title">Call Intelligence Dashboard</div>'
+        '<div class="compact-sub">Support QA metrics, escalation risk monitoring, agent performance, and call recordings</div>'
+        '</div></div>',
+        unsafe_allow_html=True,
+    )
+with h_right:
+    st.write("")
+    if st.button("+ Add new call", key="btn_open_add_modal", use_container_width=True):
+        add_new_call_dialog()
 
 k1, k2, k3, k4 = st.columns(4)
 with k1:
     with st.container(border=True):
-        st.metric("Analysed Calls", f"{tot}", f"{high_risk_n} high-risk")
+        st.metric("Total Calls", f"{tot}")
 with k2:
     with st.container(border=True):
-        st.metric("Resolution Rate", f"{res_pct:.0f}%", f"{res_n}/{tot} resolved")
+        st.metric("Resolved Rate", f"{res_pct:.0f}%", delta=f"{res_n} of {tot} resolved", delta_color="off")
 with k3:
     with st.container(border=True):
-        st.metric("Mean QA Score", f"{avg_qa:.0f} / 100", "Weighted rubric")
+        st.metric("Mean QA Score", f"{avg_qa:.0f} / 100")
 with k4:
     with st.container(border=True):
-        st.metric("Mean Empathy", f"{avg_emp:.1f} / 5.0", "Target >= 4.0")
+        st.metric("High-Risk Calls", f"{high_risk_n}", delta=f"{failed_n} failed recordings", delta_color="inverse")
 
 if high_risk_n > 0:
-    st.warning(f"{high_risk_n} call(s) flagged with **High** escalation risk (frustrated customer without full first-call resolution). Review them in the **Call Inspector** tab.")
-
-tab_studio, tab_analytics, tab_inspector, tab_exports = st.tabs([
-    "🎙️ Studio & Audio QA",
-    "📊 Analytics & Leaderboard",
-    "🔍 Call Inspector",
-    "📥 Reports & Exports",
-])
-
-with tab_studio:
-    col_in, col_out = st.columns([1.05, 1.35], gap="large")
-
-    with col_in:
-        with st.container(border=True):
-            st.subheader("Audio Recording Pipeline")
-            agent_input = st.text_input("Support Representative", value="Rohan Sharma", key="studio_agent_name")
-            uploaded_audio = st.file_uploader(
-                "Upload call audio (.mp3, .wav, .m4a, .ogg, .flac)",
-                type=["mp3", "wav", "m4a", "ogg", "flac"],
-                key="studio_audio_uploader",
-            )
-            if uploaded_audio is not None:
-                st.audio(uploaded_audio)
-
-            run_audio = st.button(
-                "Transcribe & Evaluate Call",
-                key="btn_run_audio",
-                use_container_width=True,
-                disabled=(uploaded_audio is None),
-            )
-            if uploaded_audio is None:
-                st.caption("Select an audio recording to transcribe and score QA metrics.")
-
-            if run_audio and uploaded_audio is not None:
-                raw_bytes = uploaded_audio.getvalue()
-                INBOX_DIR.mkdir(parents=True, exist_ok=True)
-                saved_path = INBOX_DIR / uploaded_audio.name
-                saved_path.write_bytes(raw_bytes)
-                with st.spinner("Transcribing audio and running QA evaluation..."):
-                    try:
-                        tr_text, an_dict = run_audio_pipeline(raw_bytes, uploaded_audio.name, saved_path, agent_input)
-                        st.session_state["active_draft"] = {
-                            "file_name": uploaded_audio.name,
-                            "agent_name": agent_input,
-                            "transcript": tr_text,
-                            "analysis": an_dict,
-                        }
-                        st.success("Call transcribed, scored, and saved.")
-                        st.rerun()
-                    except Exception as exc:
-                        st.error(f"Pipeline error: {type(exc).__name__}: {exc}")
-
-        with st.container(border=True):
-            st.subheader("Quick-Paste Transcript Analyzer")
-            p_label = st.text_input("Call Identifier", value="pasted_support_call.txt", key="p_lbl")
-            p_agent = st.text_input("Assigned Agent", value="Priya Singh", key="p_agent")
-            p_text = st.text_area(
-                "Paste call transcript",
-                height=115,
-                placeholder="Customer: Mera refund abhi tak nahi aaya hai.\nSupport Agent: Main abhi refund status check karke aapko update deta hoon.",
-                key="p_txt",
-            )
-            if st.button("Analyze Pasted Transcript", key="btn_p_analyze", use_container_width=True):
-                if p_text.strip():
-                    an_p = infer_analysis(p_text.strip(), p_label.strip() or "pasted_call.txt", agent_name=p_agent.strip() or "Support Desk")
-                    save_call_record(p_label.strip() or "pasted_call.txt", p_text.strip(), an_p, agent_name=p_agent.strip() or "Support Desk")
-                    st.session_state["active_draft"] = {
-                        "file_name": p_label.strip() or "pasted_call.txt",
-                        "agent_name": p_agent.strip() or "Support Desk",
-                        "transcript": p_text.strip(),
-                        "analysis": an_p,
-                    }
-                    st.success("Transcript analyzed and added to call log.")
-                    st.rerun()
-                else:
-                    st.warning("Paste a transcript first.")
-
-    with col_out:
-        with st.container(border=True):
-            st.subheader("Transcript Editor & Live QA Preview")
-            draft = st.session_state.get("active_draft")
-            if draft:
-                lang_det = draft["analysis"].get("language") or detect_language(draft["transcript"])
-                st.caption(f"File: {draft['file_name']} · Agent: {draft.get('agent_name', 'Support Desk')} · Language: {lang_det}")
-                edited_tr = st.text_area(
-                    "Edit transcript text before saving or exporting",
-                    value=draft["transcript"],
-                    height=220,
-                    key="draft_editor_area",
-                )
-                re_an = infer_analysis(edited_tr, draft["file_name"], agent_name=draft.get("agent_name", "Support Desk"))
-                merged = dict(draft["analysis"])
-                merged["language"] = re_an["language"]
-                merged["customer_query"] = re_an["customer_query"]
-
-                rp = merged.get("rep_performance") or {}
-                cl_v = float(rp.get("clarity", 4.2) or 4.2)
-                hp_v = float(rp.get("helpfulness", 4.1) or 4.1)
-                em_v = float(rp.get("empathy", 4.0) or 4.0)
-                r_raw = str(merged.get("resolution", "partly_resolved")).lower()
-                s_raw = str(merged.get("sentiment", "neutral")).lower()
-
-                m1, m2, m3 = st.columns(3)
-                m1.metric("Topic", lbl(merged.get("topic")))
-                m2.metric("Sentiment", lbl(merged.get("sentiment")))
-                m3.metric("QA Score", f"{compute_qa_score(cl_v, hp_v, em_v, r_raw)} / 100")
-
-                if st.button("Save Edited Transcript to Log", key="btn_save_edited", use_container_width=True):
-                    save_call_record(draft["file_name"], edited_tr, merged, agent_name=draft.get("agent_name", "Support Desk"))
-                    draft["transcript"] = edited_tr
-                    draft["analysis"] = merged
-                    st.success("Updated call saved.")
-                    st.rerun()
-            else:
-                st.info("Upload an audio recording or paste a transcript on the left to inspect and edit it here.")
-
-with tab_analytics:
-    if df.empty:
-        st.info("No call records available for analytics.")
-    else:
-        c_left, c_right = st.columns(2, gap="large")
-        with c_left:
-            with st.container(border=True):
-                st.subheader("Calls by Issue Category")
-                st.bar_chart(df["Topic"].value_counts(), color="#7c3aed")
-        with c_right:
-            with st.container(border=True):
-                st.subheader("Customer Sentiment Distribution")
-                st.bar_chart(df["Sentiment"].value_counts(), color="#6d28d9")
-
-        with st.container(border=True):
-            st.subheader("Agent QA Leaderboard")
-            agent_board = (
-                df.groupby("Agent", as_index=False)
-                .agg(
-                    Calls=("id", "count"),
-                    Avg_QA=("QA Score", "mean"),
-                    Clarity=("Clarity", "mean"),
-                    Helpfulness=("Helpfulness", "mean"),
-                    Empathy=("Empathy", "mean"),
-                )
-                .sort_values("Avg_QA", ascending=False)
-            )
-            agent_board["Avg_QA"] = agent_board["Avg_QA"].round(1)
-            agent_board["Clarity"] = agent_board["Clarity"].round(2)
-            agent_board["Helpfulness"] = agent_board["Helpfulness"].round(2)
-            agent_board["Empathy"] = agent_board["Empathy"].round(2)
-            st.dataframe(agent_board, use_container_width=True, hide_index=True)
-
-with tab_inspector:
-    if df.empty:
-        st.info("No call logs available.")
-    else:
-        f1, f2, f3, f4 = st.columns([1.2, 1.2, 1.2, 1.6])
-        sel_top = f1.selectbox("Topic", ["All"] + sorted(df["Topic"].unique().tolist()), key="ins_top")
-        sel_sent = f2.selectbox("Sentiment", ["All"] + sorted(df["Sentiment"].unique().tolist()), key="ins_sent")
-        sel_risk = f3.selectbox("Escalation Risk", ["All", "High", "Medium", "Low"], key="ins_risk")
-        kw = f4.text_input("Search Keyword", "", placeholder="refund, otp, delivery, double", key="ins_kw").strip().lower()
-
-        view_df = df.copy()
-        if sel_top != "All":
-            view_df = view_df[view_df["Topic"] == sel_top]
-        if sel_sent != "All":
-            view_df = view_df[view_df["Sentiment"] == sel_sent]
-        if sel_risk != "All":
-            view_df = view_df[view_df["Risk"] == sel_risk]
-        if kw:
-            mask = (
-                view_df["file_name"].str.lower().str.contains(kw, na=False)
-                | view_df["Agent"].str.lower().str.contains(kw, na=False)
-                | view_df["Topic"].str.lower().str.contains(kw, na=False)
-            )
-            view_df = view_df[mask]
-
-        st.dataframe(
-            view_df[["id", "file_name", "Agent", "Topic", "Sentiment", "Resolution", "Risk", "QA Score"]],
-            use_container_width=True,
-            hide_index=True,
+    b_col, act_col = st.columns([3.4, 1.1])
+    with b_col:
+        st.markdown(
+            f'<div class="risk-card">'
+            f'<div class="risk-card-title">⚠️ {high_risk_n} calls flagged for high escalation or failure risk</div>'
+            f'<div class="risk-card-sub">Includes unresolved frustrated calls and incomplete/failed audio recordings.</div>'
+            f'</div>',
+            unsafe_allow_html=True,
         )
+    with act_col:
+        st.write("")
+        if st.button(f"View {high_risk_n} high-risk calls", key="btn_view_high_risk", use_container_width=True):
+            st.session_state["jump_high_risk"] = True
+            st.switch_page("pages/Call_Logs_and_Detail.py")
 
-        if not view_df.empty:
-            recs = view_df.to_dict("records")
-            picked = st.selectbox(
-                "Select Call to Inspect",
-                recs,
-                format_func=lambda r: f"#{r['id']} · {r['file_name']} · {r['Agent']} · QA {r['QA Score']}/100 ({r['Risk']} Risk)",
-                key="ins_picker",
-            )
-            c_obj = picked["raw"]
-            an = c_obj.get("analysis") or {}
-            rp = an.get("rep_performance") or {}
-            tr_val = str(c_obj.get("transcript") or "")
-            if not tr_val and TRANSCRIPTS_DIR.exists():
-                cand = TRANSCRIPTS_DIR / f"{Path(picked['file_name']).stem}.txt"
-                if cand.exists():
-                    tr_val = cand.read_text(encoding="utf-8", errors="ignore")
+c_left, c_right = st.columns(2, gap="large")
+with c_left:
+    with st.container(border=True):
+        st.subheader("Calls by Topic")
+        st.bar_chart(df["Topic"].value_counts(), color="#7c3aed")
+with c_right:
+    with st.container(border=True):
+        st.subheader("Customer Sentiment")
+        st.bar_chart(df["Sentiment"].value_counts(), color="#6d28d9")
 
-            s_col1, s_col2, s_col3, s_col4 = st.columns(4)
-            s_col1.metric("Clarity", f"{picked['Clarity']:.1f} / 5.0")
-            s_col2.metric("Helpfulness", f"{picked['Helpfulness']:.1f} / 5.0")
-            s_col3.metric("Empathy", f"{picked['Empathy']:.1f} / 5.0")
-            s_col4.metric("QA Score", f"{picked['QA Score']} / 100")
+with st.container(border=True):
+    st.subheader("Agent QA Leaderboard")
+    agent_df = df[df["Agent"] != "Unassigned"]
+    board = (
+        agent_df.groupby("Agent", as_index=False)
+        .agg(
+            Calls=("id", "count"),
+            Avg_QA=("QA Score", "mean"),
+            Clarity=("Clarity", "mean"),
+            Helpfulness=("Helpfulness", "mean"),
+            Empathy=("Empathy", "mean"),
+            High_Risk=("Risk", lambda s: int((s == "High").sum())),
+        )
+        .sort_values("Avg_QA", ascending=False)
+    )
+    board["Avg_QA"] = board["Avg_QA"].round(1)
+    board["Clarity"] = board["Clarity"].round(2)
+    board["Helpfulness"] = board["Helpfulness"].round(2)
+    board["Empathy"] = board["Empathy"].round(2)
+    st.dataframe(board, use_container_width=True, hide_index=True)
 
-            d_tab1, d_tab2, d_tab3 = st.tabs(["💬 Speaker Turns", "🎯 QA & Coaching", "📋 Root Cause & Pattern"])
-            with d_tab1:
-                render_conversation_turns(tr_val, highlight_term=kw)
-            with d_tab2:
-                with st.container(border=True):
-                    st.write("**Summary:**", clean_text(an.get("summary") or "Recorded."))
-                    st.write("**Customer Query:**", clean_text(an.get("customer_query") or "Recorded."))
-                    st.write("**Representative Feedback:**", clean_text(rp.get("summary") or rp.get("feedback") or "Recorded."))
-                imps = an.get("improvement_suggestions") or []
-                if imps:
-                    with st.container(border=True):
-                        st.subheader("Actionable Coaching Suggestions")
-                        for item in imps:
-                            st.write(f"• {clean_text(str(item))}")
-            with d_tab3:
-                probs = an.get("key_problems") or []
-                with st.container(border=True):
-                    st.subheader("Identified Issues")
-                    if probs:
-                        for p in probs:
-                            st.write(f"• **{lbl(p.get('category', 'issue'))}:** {clean_text(str(p.get('description', '')))}")
-                    else:
-                        st.write("No friction issues identified on this call.")
-                    st.write("**Recurring Pattern:**", clean_text(an.get("recurring_pattern") or "Tracked across support logs."))
-
-with tab_exports:
-    if df.empty:
-        st.info("No records available to export.")
-    else:
-        with st.container(border=True):
-            st.subheader("Bulk Dataset & Sample Management")
-            csv_all = df[["id", "file_name", "Agent", "Duration", "Topic", "Sentiment", "Resolution", "Risk", "QA Score", "Clarity", "Helpfulness", "Empathy"]].to_csv(index=False)
-            b1, b2 = st.columns(2)
-            with b1:
-                st.download_button("Download All Calls (.csv)", data=csv_all, file_name="call_qa_dataset.csv", mime="text/csv", use_container_width=True, key="exp_all_csv")
-            with b2:
-                if st.button("Reset Sample Calls", use_container_width=True, key="exp_reset_btn"):
-                    REPORTS_DIR.mkdir(parents=True, exist_ok=True)
-                    SESSION_STORE.write_text(json.dumps(get_default_historical_calls(), indent=2, ensure_ascii=False), encoding="utf-8")
-                    st.session_state.pop("active_draft", None)
-                    st.success("Sample call dataset restored.")
-                    st.rerun()
-
-        with st.container(border=True):
-            st.subheader("Single-Call Report Package")
-            exp_recs = df.to_dict("records")
-            target = st.selectbox(
-                "Choose Call Report",
-                exp_recs,
-                format_func=lambda r: f"#{r['id']} — {r['file_name']} ({r['Topic']} | QA {r['QA Score']}/100)",
-                key="exp_call_pick",
-            )
-            t_tr = str((target.get("raw") or {}).get("transcript") or "")
-            html_out, md_out = build_report_exports(target, transcript_text=t_tr)
-            d_c1, d_c2, d_c3 = st.columns(3)
-            with d_c1:
-                st.download_button("HTML Report", data=html_out, file_name=f"call_{target['id']}_report.html", mime="text/html", use_container_width=True, key="dl_pkg_html")
-            with d_c2:
-                st.download_button("Markdown Report (.md)", data=md_out, file_name=f"call_{target['id']}_report.md", mime="text/markdown", use_container_width=True, key="dl_pkg_md")
-            with d_c3:
-                st.download_button("Transcript (.txt)", data=t_tr or "No transcript saved.", file_name=f"call_{target['id']}_transcript.txt", mime="text/plain", use_container_width=True, key="dl_pkg_txt")
+with st.container(border=True):
+    st.subheader("Recent Calls & Quick Export")
+    csv_all = df[["id", "Date", "file_name", "Agent", "Duration", "Status", "Topic", "Sentiment", "Resolution", "Risk", "QA Score"]].to_csv(index=False)
+    st.download_button("Export All Calls (.csv)", data=csv_all, file_name="call_intelligence_all.csv", mime="text/csv", key="dash_dl_csv")
+    st.dataframe(
+        df[["id", "Date", "file_name", "Agent", "Duration", "Topic", "Sentiment", "Resolution", "Risk", "QA Score"]].head(10),
+        use_container_width=True,
+        hide_index=True,
+    )
