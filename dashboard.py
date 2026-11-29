@@ -934,7 +934,7 @@ dot_cls = "dot-ok" if api_st["ok"] else "dot-bad"
 status_html = (
     '<span style="color:#15803d;font-weight:700;">API is connected</span>'
     if api_st["ok"]
-    else f'<span style="color:#b91c1c;font-weight:700;">Failed ({{html.escape(api_st["reason"])})</span>'
+    else f'<span style="color:#b91c1c;font-weight:700;">Failed ({html.escape(str(api_st["reason"]))})</span>'
 )
 api_c1, api_c2 = st.columns([4.2, 1.0])
 with api_c1:
@@ -1197,7 +1197,7 @@ con_n = int(df["sent_raw"].eq("confused").sum()) if tot else 0
 
 with st.container(border=True):
     st.subheader("Numbers Snapshot")
-    st.markdown(f"**Satisfied {sat_n} · Neutral {neu_n} · Frustrated {fru_n} · Confused {con_n}**"")
+    st.markdown(f"**Satisfied {sat_n} · Neutral {neu_n} · Frustrated {fru_n} · Confused {con_n}**")
 
     topic_rows = []
     for t_name, grp in df.groupby("Topic"):
@@ -1233,8 +1233,8 @@ with st.container(border=True):
     top_5 = sorted(imp_map.values(), key=lambda x: x["calls"], reverse=True)[:5]
     for item in top_5:
         with st.container(border=True):
-            st.markdown(f"**Problem:** {item['problem']}  ·  **{item['calls']} call(s)**"")
-            st.caption(f"Suggested action: {item['action']}")
+                st.markdown(f"**Problem:** {item['problem']} · **{item['calls']} call(s)**")
+                st.caption(f"Suggested action: {item['action']}")
 
 # 6. Agent Leaderboard
 with st.container(border=True):
