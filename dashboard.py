@@ -747,8 +747,7 @@ with tab_upload:
 
         with st.expander("✍️ Or Quick-Analyze Pasted Call Text", expanded=False):
             paste_name = st.text_input("Call Label", "live_paste_call.txt", key="paste_lbl")
-            paste_txt = st.text_area("Paste conversation text", height=110, placeholder="Customer: ...
-Support Agent: ...", key="paste_body")
+            paste_txt = st.text_area("Paste conversation text", height=110, placeholder="Customer: ...\nSupport Agent: ...", key="paste_body")
             if st.button("Analyze Text & Save", key="btn_paste_analyze", use_container_width=True) and paste_txt.strip():
                 an_p = infer_analysis_from_text(paste_txt.strip(), paste_name)
                 save_call_to_local_store(paste_name, paste_txt.strip(), an_p)
