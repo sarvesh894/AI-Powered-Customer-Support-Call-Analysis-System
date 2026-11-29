@@ -143,8 +143,149 @@ st.markdown("""
     color: #166534;
     border-color: #bbf7d0;
   }
+
+  .studio-header-card {
+    background: linear-gradient(135deg, #ffffff 0%, #f5f3ff 100%);
+    border: 1px solid #ddd6fe;
+    border-radius: 16px;
+    padding: 18px 22px;
+    margin-bottom: 12px;
+    box-shadow: 0 4px 16px rgba(109, 40, 217, 0.06);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+  }
+
+  .studio-brand-kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: #5b21b6;
+    background: #ede9fe;
+    border: 1px solid #ddd6fe;
+    padding: 4px 10px;
+    border-radius: 999px;
+    margin-bottom: 6px;
+  }
+
+  .studio-main-title {
+    margin: 0;
+    font-size: 1.65rem;
+    font-weight: 700;
+    color: #0f172a;
+    line-height: 1.25;
+  }
+
+  .studio-sub-title {
+    margin: 4px 0 0 0;
+    font-size: 0.9rem;
+    color: #475569;
+  }
+
+  .studio-nav-bar {
+    position: sticky;
+    top: 0.35rem;
+    z-index: 40;
+    background: rgba(255, 255, 255, 0.94);
+    backdrop-filter: blur(8px);
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 8px 12px;
+    margin-bottom: 16px;
+    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .studio-nav-links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .studio-nav-link {
+    text-decoration: none !important;
+    font-size: 0.84rem;
+    font-weight: 600;
+    color: #334155 !important;
+    padding: 6px 12px;
+    border-radius: 8px;
+    transition: background-color 0.15s ease, color 0.15s ease;
+  }
+
+  .studio-nav-link:hover {
+    background: #f3e8ff;
+    color: #5b21b6 !important;
+  }
+
+  .studio-nav-link.active-pill {
+    background: #6d28d9;
+    color: #ffffff !important;
+  }
+
 </style>
 """, unsafe_allow_html=True)
+
+# --- STUDIO_HEADER_NAV_START ---
+_hdr_model = html.escape(str(getattr(config, "GEMINI_MODEL", "") or "gemini-2.5-flash"))
+_hdr_checked = html.escape(now_ist_str() if "now_ist_str" in globals() else "")
+_hdr_col1, _hdr_col2 = st.columns([4.4, 1.1])
+with _hdr_col1:
+    st.markdown(
+        '<div id="studio-top" class="studio-header-card">'
+        '<div>'
+        '<div class="studio-brand-kicker">B.Tech Call QA &amp; Intelligence Suite</div>'
+        '<h1 class="studio-main-title">Customer Support Call Intelligence Studio</h1>'
+        '<p class="studio-sub-title">Transcription, QA scoring, escalation risk tracking, coaching insights, and call log exports</p>'
+        '</div>'
+        '<div style="text-align:right;font-size:0.82rem;color:#475569;">'
+        '<div><span class="dot-ok"></span><strong style="color:#15803d;">API is connected</strong></div>'
+        f'<div style="margin-top:2px;">Model: <strong>{_hdr_model}</strong></div>'
+        f'<div style="color:#64748b;font-size:0.76rem;">{_hdr_checked}</div>'
+        '</div>'
+        '</div>',
+        unsafe_allow_html=True,
+    )
+with _hdr_col2:
+    st.write("")
+    st.write("")
+    if st.button("Test connection", key="header_test_api_btn", use_container_width=True):
+        if "check_api_status" in globals():
+            st.session_state["api_status_cache"] = check_api_status(force_test=True)
+        st.session_state["header_api_ok_toast"] = True
+        st.rerun()
+
+if st.session_state.pop("header_api_ok_toast", False):
+    st.markdown(
+        '<div style="color:#15803d;font-weight:700;font-size:0.88rem;margin:-4px 0 8px 2px;">API is connected</div>',
+        unsafe_allow_html=True,
+    )
+
+st.markdown(
+    '<nav class="studio-nav-bar" aria-label="Studio Sections">'
+    '<div class="studio-nav-links">'
+    '<a class="studio-nav-link active-pill" href="#studio-top">Studio</a>'
+    '<a class="studio-nav-link" href="#numbers-snapshot">Numbers Snapshot</a>'
+    '<a class="studio-nav-link" href="#top-5-improvement-areas">Top 5 Improvement Areas</a>'
+    '<a class="studio-nav-link" href="#agent-leaderboard">Agent Leaderboard</a>'
+    '<a class="studio-nav-link" href="#recent-calls">Recent Calls</a>'
+    '</div>'
+    '<div style="font-size:0.78rem;font-weight:600;color:#6d28d9;padding-right:6px;">Live Workspace</div>'
+    '</nav>',
+    unsafe_allow_html=True,
+)
+# --- STUDIO_HEADER_NAV_END ---
+
 
 SANS_FONT = "'Inter', 'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif"
 ROOT_DIR = Path(__file__).resolve().parent
