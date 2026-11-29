@@ -865,12 +865,20 @@ def build_exports(rec: dict, transcript_text: str):
   pre {{ white-space: pre-wrap; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 12px; font-size: 13px; }}
   @media print {{ body {{ background: #fff; padding: 0; }} .sheet {{ border: none; }} }}
 
+
 [data-testid="stFileUploaderDropzone"] button {
-  position: relative !important;
-  overflow: hidden !important;
+  background: #6d28d9 !important;
+  color: #ffffff !important;
+  border: 1px solid #5b21b6 !important;
+  border-radius: 8px !important;
+  font-weight: 600 !important;
+  padding: 0.35rem 0.85rem !important;
 }
-[data-testid="stFileUploaderDropzone"] [data-testid="stBaseButton-secondary"] > div {
-  gap: 4px !important;
+[data-testid="stFileUploaderDropzone"] button span + span,
+[data-testid="stFileUploaderDropzone"] button::before,
+[data-testid="stFileUploaderDropzone"] button::after {
+  display: none !important;
+  content: none !important;
 }
 
 </style>
