@@ -19,6 +19,133 @@ st.set_page_config(
     layout="wide",
 )
 
+st.markdown("""
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+  html, body, [class*="css"] {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  }
+
+  .stApp {
+    background: linear-gradient(180deg, #f8f7ff 0%, #f8fafc 38%, #ffffff 100%);
+  }
+
+  /* Primary & Action Buttons */
+  .stButton > button,
+  .stDownloadButton > button {
+    background: linear-gradient(135deg, #6d28d9 0%, #7c3aed 100%);
+    color: #ffffff;
+    border: 1px solid #5b21b6;
+    border-radius: 10px;
+    font-weight: 600;
+    padding: 0.48rem 1rem;
+    box-shadow: 0 2px 8px rgba(109, 40, 217, 0.18);
+    transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+  }
+
+  .stButton > button:hover,
+  .stDownloadButton > button:hover {
+    background: linear-gradient(135deg, #5b21b6 0%, #6d28d9 100%);
+    color: #ffffff;
+    transform: translateY(-1px);
+    box-shadow: 0 6px 16px rgba(109, 40, 217, 0.26);
+  }
+
+  /* Tabs styling */
+  .stTabs [data-baseweb="tab-list"] {
+    gap: 8px;
+    background: #f3e8ff;
+    padding: 6px;
+    border-radius: 12px;
+    border: 1px solid #e9d5ff;
+  }
+
+  .stTabs [data-baseweb="tab"] {
+    border-radius: 8px;
+    padding: 8px 16px;
+    font-weight: 600;
+    color: #4c1d95;
+    background: transparent;
+  }
+
+  .stTabs [aria-selected="true"] {
+    background: #6d28d9 !important;
+    color: #ffffff !important;
+    box-shadow: 0 2px 8px rgba(109, 40, 217, 0.25);
+  }
+
+  /* Search & Text inputs standing out clearly */
+  div[data-testid="stTextInput"] input,
+  div[data-testid="stSelectbox"] > div > div,
+  div[data-testid="stTextArea textarea"] {
+    background-color: #ffffff !important;
+    border: 1.5px solid #cbd5e1 !important;
+    border-radius: 10px !important;
+    color: #0f172a !important;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+
+  div[data-testid="stTextInput"] input:focus,
+  div[data-testid="stTextArea textarea"]:focus {
+    border-color: #7c3aed !important;
+    box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.14) !important;
+  }
+
+  /* Containers & metric cards interactive feel */
+  div[data-testid="stVerticalBlockBorderWrapper"] {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+    transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+  }
+
+  div[data-testid="stVerticalBlockBorderWrapper"]:hover {
+    border-color: #c4b5fd;
+    box-shadow: 0 8px 22px rgba(109, 40, 217, 0.08);
+  }
+
+  /* Pill badges for call summary strip */
+  .studio-badge-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+
+  .studio-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 5px 11px;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    background: #f3e8ff;
+    color: #4c1d95;
+    border: 1px solid #ddd6fe;
+  }
+
+  .studio-badge.risk-high {
+    background: #fee2e2;
+    color: #991b1b;
+    border-color: #fecaca;
+  }
+
+  .studio-badge.risk-med {
+    background: #fef3c7;
+    color: #92400e;
+    border-color: #fde68a;
+  }
+
+  .studio-badge.ok-pill {
+    background: #dcfce7;
+    color: #166534;
+    border-color: #bbf7d0;
+  }
+</style>
+""", unsafe_allow_html=True)
+
 SANS_FONT = "'Inter', 'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif"
 ROOT_DIR = Path(__file__).resolve().parent
 REPORTS_DIR = Path(getattr(config, "REPORTS", ROOT_DIR / "reports"))
