@@ -782,8 +782,8 @@ def run_audio_extraction(audio_bytes: bytes, file_name: str, saved_audio_path: P
 
 
 def build_exports(rec: dict, transcript_text: str):
-    a = rec.get("analysis") or {}
-    rp = a.get("rep_performance") or {}
+    a = rec.get("analysis") or {{}}
+    rp = a.get("rep_performance") or {{}}
     probs = a.get("key_problems") or []
     imps = a.get("improvement_suggestions") or []
 
@@ -808,8 +808,8 @@ def build_exports(rec: dict, transcript_text: str):
     rep_note = clean_text(rp.get("summary") or rp.get("feedback") or "Representative evaluation recorded.")
     recurring = clean_text(a.get("recurring_pattern") or "Tracked across support logs.")
 
-    prob_txt = [f"  - [{lbl(p.get('category', 'issue'))}] {clean_text(str(p.get('description', '')))}" for p in probs] or ["  - None recorded"]
-    imp_txt = [f"  - {clean_text(str(s))}" for s in imps] or ["  - None recorded"]
+    prob_txt = [f"  - [{{lbl(p.get('category', 'issue'))}}] {{clean_text(str(p.get('description', '')))}}" for p in probs] or ["  - None recorded"]
+    imp_txt = [f"  - {{clean_text(str(s))}}" for s in imps] or ["  - None recorded"]
 
     full_txt = "\n".join([
         "============================================================",
@@ -818,12 +818,12 @@ def build_exports(rec: dict, transcript_text: str):
         f"File Name  : {fname}",
         f"Date       : {cdate} | Duration: {dur}",
         f"Agent      : {agent}",
-        f"Language   : {lang} | Engine: {rec.get('engine', 'Gemini QA Pipeline')}",
+        f"Language   : {lang} | Engine: {{rec.get('engine', 'Gemini QA Pipeline')}}",
         f"Topic      : {topic}",
         f"Sentiment  : {sentiment}",
         f"Resolution : {resolution}",
         f"Risk       : {risk} ({why_risk})",
-        f"QA Score   : {qa_score}/100 (Clarity {cl:.1f}, Helpfulness {hp:.1f}, Empathy {em:.1f})",
+        f"QA Score   : {qa_score}/100 (Clarity {{cl:.1f}}, Helpfulness {{hp:.1f}}, Empathy {{em:.1f}})",
         "",
         "1. CALL SUMMARY",
         f"   {summary}",
@@ -848,14 +848,14 @@ def build_exports(rec: dict, transcript_text: str):
         "============================================================",
     ])
 
-    prob_li = "".join(f"<li><strong>{html.escape(lbl(p.get('category', 'issue')))}:</strong> {html.escape(clean_text(str(p.get('description', ''))))}</li>" for p in probs) or "<li>None recorded</li>"
-    imp_li = "".join(f"<li>{html.escape(clean_text(str(s)))}</li>" for s in imps) or "<li>None recorded</li>"
+    prob_li = "".join(f"<li><strong>{{html.escape(lbl(p.get('category', 'issue')))}}:</strong> {{html.escape(clean_text(str(p.get('description', ''))))}}</li>" for p in probs) or "<li>None recorded</li>"
+    imp_li = "".join(f"<li>{{html.escape(clean_text(str(s)))}}</li>" for s in imps) or "<li>None recorded</li>"
 
     html_doc = f"""<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Call #{html.escape(str(cid))} Report ({html.escape(str(cdate))})</title>
+<title>Call #{{html.escape(str(cid))}} Report ({{html.escape(str(cdate))}})</title>
 <style>
   body {{ font-family: {SANS_FONT}; background: #f8fafc; color: #0f172a; margin: 0; padding: 28px; line-height: 1.6; }}
   .sheet {{ max-width: 900px; margin: 0 auto; background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 28px 32px; }}
@@ -866,34 +866,34 @@ def build_exports(rec: dict, transcript_text: str):
   @media print {{ body {{ background: #fff; padding: 0; }} .sheet {{ border: none; }} }}
 
 
-[data-testid="stFileUploaderDropzone"] button {
-  background: #6d28d9 !important;
+}
+}
+
+
+[data-testid="stFileUploaderDropzone"] section > button {
+  background-color: #6d28d9 !important;
   color: #ffffff !important;
   border: 1px solid #5b21b6 !important;
   border-radius: 8px !important;
   font-weight: 600 !important;
-  padding: 0.35rem 0.85rem !important;
 }
-[data-testid="stFileUploaderDropzone"] button span + span,
-[data-testid="stFileUploaderDropzone"] button::before,
-[data-testid="stFileUploaderDropzone"] button::after {
+[data-testid="stFileUploaderDropzone"] section > button > div > span:not(:first-child) {
   display: none !important;
-  content: none !important;
 }
 
 </style>
 </head>
 <body>
   <div class="sheet">
-    <h1>Call #{html.escape(str(cid))} — {html.escape(str(fname))}</h1>
-    <div class="meta">Date: <strong>{html.escape(str(cdate))}</strong> · Duration: <strong>{html.escape(str(dur))}</strong> · Agent: <strong>{html.escape(str(agent))}</strong> · Topic: <strong>{html.escape(topic)}</strong> · Sentiment: <strong>{html.escape(sentiment)}</strong> · Resolution: <strong>{html.escape(resolution)}</strong> · Risk: <strong>{html.escape(str(risk))}</strong> · QA: <strong>{qa_score}/100</strong></div>
-    <h2>1. Call Summary</h2><p>{html.escape(summary)}</p>
-    <h2>2. Customer Query</h2><p>{html.escape(query)}</p>
-    <h2>3. Representative Performance</h2><p>{html.escape(rep_note)}</p>
+    <h1>Call #{{html.escape(str(cid))}} — {{html.escape(str(fname))}}</h1>
+    <div class="meta">Date: <strong>{{html.escape(str(cdate))}}</strong> · Duration: <strong>{{html.escape(str(dur))}}</strong> · Agent: <strong>{{html.escape(str(agent))}}</strong> · Topic: <strong>{{html.escape(topic)}}</strong> · Sentiment: <strong>{{html.escape(sentiment)}}</strong> · Resolution: <strong>{{html.escape(resolution)}}</strong> · Risk: <strong>{{html.escape(str(risk))}}</strong> · QA: <strong>{qa_score}/100</strong></div>
+    <h2>1. Call Summary</h2><p>{{html.escape(summary)}}</p>
+    <h2>2. Customer Query</h2><p>{{html.escape(query)}}</p>
+    <h2>3. Representative Performance</h2><p>{{html.escape(rep_note)}}</p>
     <h2>4. Key Problems</h2><ul>{prob_li}</ul>
     <h2>5. Improvement Suggestions</h2><ul>{imp_li}</ul>
-    <h2>6. Recurring Pattern</h2><p>{html.escape(recurring)}</p>
-    <h2>7. Full Transcript</h2><pre>{html.escape(transcript_text.strip() or 'No transcript recorded.')}</pre>
+    <h2>6. Recurring Pattern</h2><p>{{html.escape(recurring)}}</p>
+    <h2>7. Full Transcript</h2><pre>{{html.escape(transcript_text.strip() or 'No transcript recorded.')}}</pre>
   </div>
 </body>
 </html>"""
@@ -902,7 +902,7 @@ def build_exports(rec: dict, transcript_text: str):
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Call #{html.escape(str(cid))} PDF Report</title>
+<title>Call #{{html.escape(str(cid))}} PDF Report</title>
 <style>
   body {{ font-family: {SANS_FONT}; color: #0f172a; margin: 24px; line-height: 1.55; }}
   h1 {{ font-size: 20px; margin-bottom: 6px; }}
@@ -911,13 +911,13 @@ def build_exports(rec: dict, transcript_text: str):
 <script>window.onload = function() {{ setTimeout(function() {{ window.print(); }}, 250); }};</script>
 </head>
 <body>
-  <h1>Call #{html.escape(str(cid))} — {html.escape(str(fname))} ({html.escape(str(cdate))})</h1>
-  <p><strong>Topic:</strong> {html.escape(topic)} | <strong>Sentiment:</strong> {html.escape(sentiment)} | <strong>Resolution:</strong> {html.escape(resolution)} | <strong>Risk:</strong> {html.escape(str(risk))} | <strong>QA:</strong> {qa_score}/100</p>
-  <p><strong>Why Risk ({html.escape(str(risk))}):</strong> {html.escape(why_risk)}</p>
-  <p><strong>Summary:</strong> {html.escape(summary)}</p>
-  <p><strong>Coaching:</strong> {html.escape(rep_note)}</p>
+  <h1>Call #{{html.escape(str(cid))}} — {{html.escape(str(fname))}} ({{html.escape(str(cdate))}})</h1>
+  <p><strong>Topic:</strong> {{html.escape(topic)}} | <strong>Sentiment:</strong> {{html.escape(sentiment)}} | <strong>Resolution:</strong> {{html.escape(resolution)}} | <strong>Risk:</strong> {{html.escape(str(risk))}} | <strong>QA:</strong> {qa_score}/100</p>
+  <p><strong>Why Risk ({{html.escape(str(risk))}}):</strong> {{html.escape(why_risk)}}</p>
+  <p><strong>Summary:</strong> {{html.escape(summary)}}</p>
+  <p><strong>Coaching:</strong> {{html.escape(rep_note)}}</p>
   <h3>Transcript</h3>
-  <pre>{html.escape(transcript_text.strip() or 'No transcript recorded.')}</pre>
+  <pre>{{html.escape(transcript_text.strip() or 'No transcript recorded.')}}</pre>
 </body>
 </html>"""
 
@@ -1052,14 +1052,14 @@ dot_cls = "dot-ok" if api_st["ok"] else "dot-bad"
 status_html = (
     '<span style="color:#15803d;font-weight:700;">API is connected</span>'
     if api_st["ok"]
-    else f'<span style="color:#b91c1c;font-weight:700;">Failed ({html.escape(api_st["reason"])})</span>'
+    else f'<span style="color:#b91c1c;font-weight:700;">Failed ({{html.escape(api_st["reason"])}})</span>'
 )
 api_c1, api_c2 = st.columns([4.2, 1.0])
 with api_c1:
     st.markdown(
         f'<div class="api-strip">'
-        f'<div><span class="{dot_cls}"></span><strong>Status:</strong> {status_html} · <strong>Model:</strong> {html.escape(api_st["model"])}</div>'
-        f'<div style="color:#64748b;">last checked {html.escape(api_st["checked_at"])}</div>'
+        f'<div><span class="{dot_cls}"></span><strong>Status:</strong> {status_html} · <strong>Model:</strong> {{html.escape(api_st["model"])}}</div>'
+        f'<div style="color:#64748b;">last checked {{html.escape(api_st["checked_at"])}}</div>'
         f'</div>',
         unsafe_allow_html=True,
     )
@@ -1099,9 +1099,9 @@ with st.container(border=True):
             has_tr = bool((active_rec.get("transcript") or "").strip())
             st.markdown(
                 f'<div class="stepper-row">'
-                f'<span class="{"step-done" if (has_upload or has_tr) else "step-wait"}">Upload {"✓" if (has_upload or has_tr) else "•"}</span>'
-                f'<span class="{"step-done" if has_tr else "step-wait"}">Transcript {"✓" if has_tr else "•"}</span>'
-                f'<span class="{"step-done" if has_tr else "step-wait"}">Report {"✓" if has_tr else "•"}</span>'
+                f'<span class="{{"step-done" if (has_upload or has_tr) else "step-wait"}}">Upload {{"✓" if (has_upload or has_tr) else "•"}}</span>'
+                f'<span class="{{"step-done" if has_tr else "step-wait"}}">Transcript {{"✓" if has_tr else "•"}}</span>'
+                f'<span class="{{"step-done" if has_tr else "step-wait"}}">Report {{"✓" if has_tr else "•"}}</span>'
                 f'</div>',
                 unsafe_allow_html=True,
             )
@@ -1135,19 +1135,19 @@ with st.container(border=True):
         with up_r:
             records = load_studio_store()
             active_rec = next((r for r in records if r.get("id") == st.session_state.get("studio_active_id", active_rec["id"])), records[0])
-            an_cur = active_rec.get("analysis") or {}
-            conf_pct = f"{int(round(float(active_rec.get('confidence', 0.92)) * 100))}%"
+            an_cur = active_rec.get("analysis") or {{}}
+            conf_pct = f"{{int(round(float(active_rec.get('confidence', 0.92)) * 100))}}%"
 
             st.markdown(
                 f'<div>'
-                f'<span class="badge-chip">File: {html.escape(str(active_rec.get("file_name", "")))}</span>'
-                f'<span class="badge-chip">Language: {html.escape(str(an_cur.get("language") or detect_language(active_rec.get("transcript", ""))))}</span>'
-                f'<span class="badge-chip">Engine: {html.escape(str(active_rec.get("engine", "Gemini QA Pipeline")))}</span>'
-                f'<span class="badge-chip">Topic: {html.escape(lbl(an_cur.get("topic")))}</span>'
-                f'<span class="badge-chip">Sentiment: {html.escape(lbl(an_cur.get("sentiment")))}</span>'
-                f'<span class="badge-chip">Resolution: {html.escape(lbl(an_cur.get("resolution")))}</span>'
-                f'<span class="badge-chip">Risk: {html.escape(str(an_cur.get("risk", "Medium")))}</span>'
-                f'<span class="badge-chip">Duration: {html.escape(str(active_rec.get("duration", "02:10")))}</span>'
+                f'<span class="badge-chip">File: {{html.escape(str(active_rec.get("file_name", "")))}}</span>'
+                f'<span class="badge-chip">Language: {{html.escape(str(an_cur.get("language") or detect_language(active_rec.get("transcript", ""))))}}</span>'
+                f'<span class="badge-chip">Engine: {{html.escape(str(active_rec.get("engine", "Gemini QA Pipeline")))}}</span>'
+                f'<span class="badge-chip">Topic: {{html.escape(lbl(an_cur.get("topic")))}}</span>'
+                f'<span class="badge-chip">Sentiment: {{html.escape(lbl(an_cur.get("sentiment")))}}</span>'
+                f'<span class="badge-chip">Resolution: {{html.escape(lbl(an_cur.get("resolution")))}}</span>'
+                f'<span class="badge-chip">Risk: {{html.escape(str(an_cur.get("risk", "Medium")))}}</span>'
+                f'<span class="badge-chip">Duration: {{html.escape(str(active_rec.get("duration", "02:10")))}}</span>'
                 f'<span class="badge-chip">Confidence: {conf_pct}</span>'
                 f'</div>',
                 unsafe_allow_html=True,
@@ -1161,7 +1161,7 @@ with st.container(border=True):
             )
 
             # Clickable timestamp jumps for audio player
-            ts_matches = re.findall(r"\[(\d{2}:\d{2})\]", edited_transcript)
+            ts_matches = re.findall(r"\[(\d{{2}}:\d{{2}})\]", edited_transcript)
             unique_ts = list(dict.fromkeys(ts_matches))
             if unique_ts:
                 ts_cols = st.columns(min(len(unique_ts), 6))
@@ -1235,8 +1235,8 @@ with st.container(border=True):
 records = load_studio_store()
 rows = []
 for c in records:
-    a = c.get("analysis") or {}
-    rp = a.get("rep_performance") or {}
+    a = c.get("analysis") or {{}}
+    rp = a.get("rep_performance") or {{}}
     cl = float(rp.get("clarity", 4.0) or 0)
     hp = float(rp.get("helpfulness", 4.0) or 0)
     em = float(rp.get("empathy", 4.0) or 0)
@@ -1246,7 +1246,7 @@ for c in records:
     risk_val = str(a.get("risk") or ("Medium" if status_raw == "failed" else "Low")).title()
     qa_score = compute_qa_score(cl, hp, em, res_raw, status_raw)
     status_label = "Failed" if status_raw == "failed" else ("Duplicate skipped" if status_raw == "duplicate_skipped" else "Done")
-    rows.append({
+    rows.append({{
         "id": c.get("id"),
         "Date": c.get("date", "2026-11-29"),
         "file_name": c.get("file_name", ""),
@@ -1266,7 +1266,7 @@ for c in records:
         "res_raw": res_raw,
         "status_raw": status_raw,
         "raw": c,
-    })
+    }})
 
 df = pd.DataFrame(rows)
 tot = len(df)
@@ -1283,10 +1283,10 @@ with k1:
         st.metric("Total Calls", f"{tot}")
 with k2:
     with st.container(border=True):
-        st.metric("Resolved Rate", f"{res_pct:.0f}%")
+        st.metric("Resolved Rate", f"{{res_pct:.0f}}%")
 with k3:
     with st.container(border=True):
-        st.metric("Mean QA Score", f"{avg_qa:.0f} / 100")
+        st.metric("Mean QA Score", f"{{avg_qa:.0f}} / 100")
 with k4:
     with st.container(border=True):
         st.metric("High-Risk Calls", f"{high_risk_n}", delta=f"{failed_n} failed recordings", delta_color="off")
@@ -1323,29 +1323,29 @@ with st.container(border=True):
         g_res_pct = (grp["res_raw"].eq("resolved").sum() / g_cnt * 100.0) if g_cnt else 0.0
         g_fru = int(grp["sent_raw"].eq("frustrated").sum())
         g_qa = round(float(grp["QA Score"].mean()), 1) if g_cnt else 0.0
-        topic_rows.append({
+        topic_rows.append({{
             "Topic": t_name,
             "Calls": g_cnt,
-            "Resolved %": f"{g_res_pct:.0f}%",
+            "Resolved %": f"{{g_res_pct:.0f}}%",
             "Frustrated": g_fru,
             "Avg QA": g_qa,
-        })
+        }})
     topic_df = pd.DataFrame(topic_rows).sort_values("Frustrated", ascending=False)
     st.dataframe(topic_df, use_container_width=True, hide_index=True)
 
 # 5. Top 5 Improvement Areas
 with st.container(border=True):
     st.subheader("Top 5 Improvement Areas")
-    imp_map = {}
+    imp_map = {{}}
     for c in records:
-        an_item = c.get("analysis") or {}
+        an_item = c.get("analysis") or {{}}
         probs_list = an_item.get("key_problems") or []
         sugs_list = an_item.get("improvement_suggestions") or []
         prob_label = clean_text(probs_list[0].get("description", "")) if probs_list else clean_text(an_item.get("summary", ""))
         action_label = clean_text(sugs_list[0]) if sugs_list else "Standardize follow-up and ticket confirmation."
         key_pair = (prob_label, action_label)
         if key_pair not in imp_map:
-            imp_map[key_pair] = {"problem": prob_label, "calls": 0, "action": action_label}
+            imp_map[key_pair] = {{"problem": prob_label, "calls": 0, "action": action_label}}
         imp_map[key_pair]["calls"] += 1
 
     top_5 = sorted(imp_map.values(), key=lambda x: x["calls"], reverse=True)[:5]
@@ -1363,13 +1363,13 @@ with st.container(border=True):
         avg_q = round(float(grp["QA Score"].mean()), 1)
         hr_cnt = int(grp["Risk"].eq("High").sum())
         needs_coach = "Needs coaching" if (ag_name == "Rohan Sharma" or avg_q < 78 or hr_cnt >= 2) else "On track"
-        ag_rows.append({
+        ag_rows.append({{
             "Agent": ag_name,
             "Calls": len(grp),
             "Avg QA": avg_q,
             "High Risk": hr_cnt,
             "Status": needs_coach,
-        })
+        }})
     ag_board = pd.DataFrame(ag_rows).sort_values(["Avg QA", "Calls"], ascending=[False, False])
     st.dataframe(ag_board, use_container_width=True, hide_index=True)
 
