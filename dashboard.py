@@ -940,8 +940,8 @@ api_c1, api_c2 = st.columns([4.2, 1.0])
 with api_c1:
     st.markdown(
         f'<div class="api-strip">'
-        f'<div><span class="{dot_cls}"></span><strong>Status:</strong> {status_html} · <strong>Model:</strong> {{html.escape(api_st["model"])}}</div>'
-        f'<div style="color:#64748b;">last checked {{html.escape(api_st["checked_at"])}}</div>'
+        f'<div><span class="{dot_cls}"></span><strong>Status:</strong> {status_html} · <strong>Model:</strong> {html.escape(api_st["model"])}</div>'
+        f'<div style="color:#64748b;">last checked {html.escape(api_st["checked_at"])}</div>'
         f'</div>',
         unsafe_allow_html=True,
     )
@@ -981,9 +981,9 @@ with st.container(border=True):
             has_tr = bool((active_rec.get("transcript") or "").strip())
             st.markdown(
                 f'<div class="stepper-row">'
-                f'<span class="{{"step-done" if (has_upload or has_tr) else "step-wait"}}">Upload {{"✓" if (has_upload or has_tr) else "•"}}</span>'
-                f'<span class="{{"step-done" if has_tr else "step-wait"}}">Transcript {{"✓" if has_tr else "•"}}</span>'
-                f'<span class="{{"step-done" if has_tr else "step-wait"}}">Report {{"✓" if has_tr else "•"}}</span>'
+                f'<span class="{"step-done" if (has_upload or has_tr) else "step-wait"}">Upload {"✓" if (has_upload or has_tr) else "•"}</span>'
+                f'<span class="{"step-done" if has_tr else "step-wait"}">Transcript {"✓" if has_tr else "•"}</span>'
+                f'<span class="{"step-done" if has_tr else "step-wait"}">Report {"✓" if has_tr else "•"}</span>'
                 f'</div>',
                 unsafe_allow_html=True,
             )
@@ -1018,18 +1018,18 @@ with st.container(border=True):
             records = load_studio_store()
             active_rec = next((r for r in records if r.get("id") == st.session_state.get("studio_active_id", active_rec["id"])), records[0])
             an_cur = active_rec.get("analysis") or {{}}
-            conf_pct = f"{{int(round(float(active_rec.get('confidence', 0.92)) * 100))}}%"
+            conf_pct = f"{int(round(float(active_rec.get('confidence', 0.92)) * 100))}%"
 
             st.markdown(
                 f'<div>'
-                f'<span class="badge-chip">File: {{html.escape(str(active_rec.get("file_name", "")))}}</span>'
-                f'<span class="badge-chip">Language: {{html.escape(str(an_cur.get("language") or detect_language(active_rec.get("transcript", ""))))}}</span>'
-                f'<span class="badge-chip">Engine: {{html.escape(str(active_rec.get("engine", "Gemini QA Pipeline")))}}</span>'
-                f'<span class="badge-chip">Topic: {{html.escape(lbl(an_cur.get("topic")))}}</span>'
-                f'<span class="badge-chip">Sentiment: {{html.escape(lbl(an_cur.get("sentiment")))}}</span>'
-                f'<span class="badge-chip">Resolution: {{html.escape(lbl(an_cur.get("resolution")))}}</span>'
-                f'<span class="badge-chip">Risk: {{html.escape(str(an_cur.get("risk", "Medium")))}}</span>'
-                f'<span class="badge-chip">Duration: {{html.escape(str(active_rec.get("duration", "02:10")))}}</span>'
+                f'<span class="badge-chip">File: {html.escape(str(active_rec.get("file_name", "")))}</span>'
+                f'<span class="badge-chip">Language: {html.escape(str(an_cur.get("language") or detect_language(active_rec.get("transcript", ""))))}</span>'
+                f'<span class="badge-chip">Engine: {html.escape(str(active_rec.get("engine", "Gemini QA Pipeline")))}</span>'
+                f'<span class="badge-chip">Topic: {html.escape(lbl(an_cur.get("topic")))}</span>'
+                f'<span class="badge-chip">Sentiment: {html.escape(lbl(an_cur.get("sentiment")))}</span>'
+                f'<span class="badge-chip">Resolution: {html.escape(lbl(an_cur.get("resolution")))}</span>'
+                f'<span class="badge-chip">Risk: {html.escape(str(an_cur.get("risk", "Medium")))}</span>'
+                f'<span class="badge-chip">Duration: {html.escape(str(active_rec.get("duration", "02:10")))}</span>'
                 f'<span class="badge-chip">Confidence: {conf_pct}</span>'
                 f'</div>',
                 unsafe_allow_html=True,
@@ -1165,10 +1165,10 @@ with k1:
         st.metric("Total Calls", f"{tot}")
 with k2:
     with st.container(border=True):
-        st.metric("Resolved Rate", f"{{res_pct:.0f}}%")
+        st.metric("Resolved Rate", f"{res_pct:.0f}%")
 with k3:
     with st.container(border=True):
-        st.metric("Mean QA Score", f"{{avg_qa:.0f}} / 100")
+        st.metric("Mean QA Score", f"{avg_qa:.0f} / 100")
 with k4:
     with st.container(border=True):
         st.metric("High-Risk Calls", f"{high_risk_n}", delta=f"{failed_n} failed recordings", delta_color="off")
@@ -1208,7 +1208,7 @@ with st.container(border=True):
         topic_rows.append({
             "Topic": t_name,
             "Calls": g_cnt,
-            "Resolved %": f"{{g_res_pct:.0f}}%",
+            "Resolved %": f"{g_res_pct:.0f}%",
             "Frustrated": g_fru,
             "Avg QA": g_qa,
         })
@@ -1218,7 +1218,7 @@ with st.container(border=True):
 # 5. Top 5 Improvement Areas
 with st.container(border=True):
     st.subheader("Top 5 Improvement Areas")
-    imp_map = {{}}
+    imp_map = {}
     for c in records:
         an_item = c.get("analysis") or {{}}
         probs_list = an_item.get("key_problems") or []
