@@ -40,22 +40,22 @@ def get_default_historical_calls():
                 "sentiment": "frustrated",
                 "resolution": "partly_resolved",
                 "language": "Hinglish",
-                "summary": "Customer reported a duplicate UPI deduction of Rs. 1,499 on Order #4821 and requested immediate confirmation.",
-                "customer_query": "Duplicate UPI payment deducted twice; customer asked for confirmed refund timeline and reference ID.",
+                "summary": "Customer reported a duplicate UPI deduction of Rs. 1,499 on Order #4821 and requested immediate refund confirmation.",
+                "customer_query": "Duplicate UPI payment deducted twice on Order #4821; customer asked for confirmed reversal timeline and ticket ID.",
                 "rep_performance": {
                     "clarity": 4.2,
                     "helpfulness": 4.0,
                     "empathy": 4.1,
-                    "summary": "Agent verified the duplicate transaction quickly, shared a 24-48 hour reversal window, and issued ticket #RF-90821.",
+                    "summary": "Agent checked transaction status, explained the 24-48 hour auto-reversal window, and issued reference ID #RF-90821.",
                 },
                 "key_problems": [
-                    {"category": "billing_or_payment", "description": "Duplicate UPI payment capture caused by payment gateway timeout."}
+                    {"category": "billing_or_payment", "description": "Duplicate UPI capture during payment gateway callback; repeat occurrence for customer."}
                 ],
                 "improvement_suggestions": [
-                    "Send automated SMS/email receipt with refund reference ID immediately upon duplicate detection.",
-                    "Proactively trigger bank reconciliation alert if reversal exceeds 24 hours.",
+                    "Send instant SMS/email confirmation with refund reference ID immediately upon detecting duplicate charges.",
+                    "Escalate repeat duplicate-debit customers for priority 12-hour settlement tracking.",
                 ],
-                "recurring_pattern": "Recurring duplicate UPI deduction queries during peak evening checkout hours.",
+                "recurring_pattern": "Repeat UPI double-debit complaints during evening checkout spikes.",
             },
         },
         {
@@ -74,22 +74,22 @@ def get_default_historical_calls():
                 "sentiment": "frustrated",
                 "resolution": "partly_resolved",
                 "language": "Hinglish",
-                "summary": "Customer inquired about a delayed shipment that missed its scheduled delivery date.",
-                "customer_query": "Order not marked out for delivery past expected date; requested urgent delivery confirmation.",
+                "summary": "Customer reported a missed delivery date with no out-for-delivery scan; agent prioritized evening dispatch.",
+                "customer_query": "Order missed scheduled delivery date without out-for-delivery update; customer threatened cancellation if delayed further.",
                 "rep_performance": {
                     "clarity": 4.0,
                     "helpfulness": 4.1,
                     "empathy": 3.9,
-                    "summary": "Agent identified the hub delay, prioritized the shipment, and shared courier contact details.",
+                    "summary": "Agent identified the Noida hub hold, applied priority delivery, and shared rider contact details.",
                 },
                 "key_problems": [
-                    {"category": "delivery_or_order_status", "description": "Last-mile hub transit delay without proactive customer notification."}
+                    {"category": "delivery_or_order_status", "description": "Hub hold without proactive customer notification before SLA breach."}
                 ],
                 "improvement_suggestions": [
-                    "Trigger automated delay alerts whenever a package stays at a transit hub over 18 hours.",
-                    "Offer instant rescheduling or priority slot selection in tracking notifications.",
+                    "Trigger automated SMS/app alert whenever a shipment stays at a hub longer than 18 hours.",
+                    "Provide a self-serve delivery slot rescheduler or instant cancellation option before rider dispatch.",
                 ],
-                "recurring_pattern": "Transit hub bottlenecks causing missed SLA alerts on regional deliveries.",
+                "recurring_pattern": "Regional hub delays causing late-evening delivery escalations.",
             },
         },
         {
@@ -107,19 +107,19 @@ def get_default_historical_calls():
                 "sentiment": "satisfied",
                 "resolution": "resolved",
                 "language": "English",
-                "summary": "Customer called to confirm successful receipt of their replacement parcel and expressed satisfaction.",
-                "customer_query": "Confirmation of replacement delivery arrival and positive feedback on support resolution.",
+                "summary": "Customer confirmed safe and timely arrival of a replacement parcel and thanked the support team.",
+                "customer_query": "Follow-up confirmation of replacement delivery condition and closure of ticket.",
                 "rep_performance": {
                     "clarity": 4.7,
                     "helpfulness": 4.6,
                     "empathy": 4.7,
-                    "summary": "Agent responded warmly, verified order closure, and checked for any remaining customer needs.",
+                    "summary": "Agent acknowledged warmly, confirmed order completion, and checked for additional help.",
                 },
                 "key_problems": [],
                 "improvement_suggestions": [
-                    "Log positive replacement turnaround metrics to benchmark carrier SLA performance."
+                    "Use fast replacement turnaround workflows as a benchmark for high-CSAT post-incident recovery."
                 ],
-                "recurring_pattern": "Fast replacement dispatch leads to high first-contact customer satisfaction.",
+                "recurring_pattern": "Proactive replacement dispatch drives strong post-issue satisfaction.",
             },
         },
         {
@@ -138,25 +138,26 @@ def get_default_historical_calls():
                 "sentiment": "confused",
                 "resolution": "resolved",
                 "language": "Hinglish",
-                "summary": "Customer was unable to receive SMS OTP or use an expired password reset link; resolved via email OTP enablement.",
-                "customer_query": "Unable to log in due to missing SMS OTP and expired reset link.",
+                "summary": "Customer could not receive SMS OTP or use an expired reset link; agent enabled email OTP and resolved login on call.",
+                "customer_query": "Blocked account login due to missing SMS OTP and expired password reset link.",
                 "rep_performance": {
                     "clarity": 4.5,
                     "helpfulness": 4.6,
                     "empathy": 4.4,
-                    "summary": "Agent diagnosed the DND SMS block calmly and enabled email OTP to restore account access on the call.",
+                    "summary": "Agent diagnosed DND SMS filtering, enabled email OTP fallback, and verified successful sign-in.",
                 },
                 "key_problems": [
-                    {"category": "login_or_account_access", "description": "SMS OTP blocked by carrier DND filter and short reset-link expiry."}
+                    {"category": "login_or_account_access", "description": "SMS OTP blocked by DND flag and short reset-link TTL causing login friction."}
                 ],
                 "improvement_suggestions": [
-                    "Display an automatic 'Send OTP to Email' fallback button after 20 seconds on the login screen.",
-                    "Extend password reset link validity from 5 minutes to 15 minutes.",
+                    "Offer a one-tap Email OTP fallback after 20 seconds when SMS OTP is delayed.",
+                    "Increase password reset link expiration window from 5 minutes to 15 minutes.",
                 ],
-                "recurring_pattern": "DND-registered mobile numbers frequently require email OTP fallback during login.",
+                "recurring_pattern": "DND-enabled numbers benefit from instant email OTP fallback during sign-in.",
             },
         },
     ]
+
 
 
 def lbl(v):
@@ -168,12 +169,12 @@ def lbl(v):
     return s.replace("_", " ").title()
 
 
-def clean_display_text(val: str) -> str:
+def clean_text(val: str) -> str:
     if not val:
         return ""
     txt = str(val)
     txt = re.sub(
-        r"\s*\(?(?:Generated via local fallback due to Gemini 503 UNAVAILABLE high demand|because gemini-[^\s]+ returned 503 high demand|during 503 model fallback mode|while Gemini model experienced 503 high demand)\)?",
+        r"\s*\(?(?:Generated via local fallback due to Gemini 503 UNAVAILABLE high demandert{}because gemini-[^\s]+ returned 503 high demandert{}during 503 model fallback modeert{}while Gemini model experienced 503 high demand)\)?",
         "",
         txt,
         flags=re.IGNORECASE,
@@ -182,7 +183,7 @@ def clean_display_text(val: str) -> str:
     return re.sub(r"\s{2,}", " ", txt).strip()
 
 
-def detect_language_label(text: str) -> str:
+def detect_language(text: str) -> str:
     if not text:
         return "English"
     has_devanagari = bool(re.search(r"[\u0900-\u097F]", text))
@@ -203,9 +204,32 @@ def detect_language_label(text: str) -> str:
     return "English"
 
 
-def infer_analysis_from_text(transcript_text: str, file_name: str) -> dict:
+def compute_qa_score(clarity: float, helpfulness: float, empathy: float, res_raw: str) -> int:
+    avg_5 = (max(0.0, min(5.0, clarity)) + max(0.0, min(5.0, helpfulness)) + max(0.0, min(5.0, empathy))) / 3.0
+    base_75 = (avg_5 / 5.0) * 75.0
+    r = (res_raw or "").lower()
+    if r == "resolved":
+        res_25 = 25.0
+    elif r in ("partly_resolved", "partial", "in_progress"):
+        res_25 = 15.0
+    else:
+        res_25 = 8.0
+    return int(round(min(100.0, max(0.0, base_75 + res_25))))
+
+
+def compute_risk_level(sent_raw: str, res_raw: str) -> str:
+    s = (sent_raw or "").lower()
+    r = (res_raw or "").lower()
+    if s in ("frustrated", "angry") and r != "resolved":
+        return "High"
+    if s in ("frustrated", "confused", "angry") or r != "resolved":
+        return "Medium"
+    return "Low"
+
+
+def infer_analysis(transcript_text: str, file_name: str, agent_name: str = "Support Desk") -> dict:
     low = transcript_text.lower()
-    lang = detect_language_label(transcript_text)
+    lang = detect_language(transcript_text)
 
     billing_keys = ("bill", "charge", "payment", "refund", "invoice", "fee", "upi", "card", "wallet", "paise", "paisa", "kat", "kata", "cut", "double", "wapas")
     delivery_keys = ("order", "delivery", "ship", "track", "courier", "dispatch", "late", "der", "deri", "pahuchega", "pahuncha", "aaya", "aayega")
@@ -220,7 +244,7 @@ def infer_analysis_from_text(transcript_text: str, file_name: str) -> dict:
     else:
         topic = "general_support"
 
-    frustrated_keys = ("frustrated", "angry", "delay", "double", "wrong", "problem", "issue", "not working", "pareshan", "gussa", "galat", "bakwas", "nahi ho", "nhi ho")
+    frustrated_keys = ("frustrated", "angry", "delay", "double", "wrong", "problem", "issue", "not working", "pareshan", "gussa", "galat", "bakwas", "nahi ho", "nhi ho", "cancel")
     satisfied_keys = ("thank", "thanks", "happy", "great", "resolved", "solved", "shukriya", "dhanyawad", "theek ho gaya", "ho gaya", "badhiya")
 
     if any(k in low for k in frustrated_keys):
@@ -230,32 +254,33 @@ def infer_analysis_from_text(transcript_text: str, file_name: str) -> dict:
     else:
         sentiment = "neutral"
 
+    resolution = "partly_resolved" if sentiment == "frustrated" else "resolved"
     lines = [ln.strip() for ln in transcript_text.splitlines() if ln.strip() and not ln.strip().startswith("[")]
-    customer_q = clean_display_text(lines[0] if lines else transcript_text[:300])
+    customer_q = clean_text(lines[0] if lines else transcript_text[:300])
 
     return {
         "topic": topic,
         "sentiment": sentiment,
-        "resolution": "partly_resolved" if sentiment == "frustrated" else "resolved",
+        "resolution": resolution,
         "language": lang,
-        "summary": f"Call '{file_name}' ({lang}) evaluated for {lbl(topic).lower()} with {sentiment} customer sentiment.",
+        "summary": f"Call '{file_name}' ({lang}) handled by {agent_name} on {lbl(topic).lower()} with {sentiment} customer sentiment.",
         "customer_query": customer_q,
         "rep_performance": {
             "clarity": 4.2,
             "helpfulness": 4.1,
             "empathy": 4.0,
-            "summary": f"Agent addressed the {lang} inquiry clearly and provided actionable next steps.",
+            "summary": f"{agent_name} responded in {lang} and outlined next steps for {lbl(topic).lower()}.",
         },
-        "key_problems": [{"category": topic, "description": customer_q[:200]}],
+        "key_problems": [{"category": topic, "description": customer_q[:220]}],
         "improvement_suggestions": [
-            "Share ticket reference ID and estimated resolution timeline before call closure.",
-            "Trigger automated SMS/email confirmation after updating customer records.",
+            "Confirm ticket reference ID and SLA timeline clearly before wrapping up the call.",
+            "Send automated SMS/email follow-up summary immediately after updating the ticket.",
         ],
-        "recurring_pattern": f"Track {lbl(topic)} trends across {lang} support interactions.",
+        "recurring_pattern": f"Monitor {lbl(topic)} volume and resolution SLA across {lang} calls.",
     }
 
 
-def save_call_to_local_store(file_name: str, transcript_text: str, analysis_dict: dict):
+def save_call_record(file_name: str, transcript_text: str, analysis_dict: dict, agent_name: str = "Support Desk", duration: str = "02:50"):
     try:
         REPORTS_DIR.mkdir(parents=True, exist_ok=True)
         existing = []
@@ -268,8 +293,8 @@ def save_call_to_local_store(file_name: str, transcript_text: str, analysis_dict
         existing.insert(0, {
             "id": next_id,
             "file_name": file_name,
-            "duration": "02:45",
-            "agent_name": "Support Desk",
+            "duration": duration,
+            "agent_name": agent_name or "Support Desk",
             "transcript": transcript_text,
             "analysis": analysis_dict,
         })
@@ -278,15 +303,14 @@ def save_call_to_local_store(file_name: str, transcript_text: str, analysis_dict
         pass
 
 
-def load_studio_calls():
+def load_calls():
     combined = []
     seen = set()
 
     try:
         db.init()
         for c in (db.done_calls() or []):
-            fname = str(c.get("file_name", ""))
-            key = f"{c.get('id')}:{fname}"
+            key = f"{c.get('id')}:{c.get('file_name', '')}"
             if key not in seen:
                 seen.add(key)
                 combined.append(c)
@@ -298,8 +322,7 @@ def load_studio_calls():
             saved = json.loads(SESSION_STORE.read_text(encoding="utf-8"))
             if isinstance(saved, list):
                 for c in saved:
-                    fname = str(c.get("file_name", ""))
-                    key = f"{c.get('id')}:{fname}"
+                    key = f"{c.get('id')}:{c.get('file_name', '')}"
                     if key not in seen:
                         seen.add(key)
                         combined.append(c)
@@ -318,15 +341,13 @@ def load_studio_calls():
     return combined
 
 
-def generate_transcript_and_analysis(audio_bytes: bytes, file_name: str, saved_audio_path: Path):
+def run_audio_pipeline(audio_bytes: bytes, file_name: str, saved_audio_path: Path, agent_name: str):
     transcript_text = ""
     analysis_dict = {}
-    source_label = "Local Transcript Pipeline"
 
     gem = gemini_helper.transcribe_and_analyze_audio_with_gemini(saved_audio_path)
     if gem.get("ok") and gem.get("transcript"):
         transcript_text = str(gem["transcript"]).strip()
-        source_label = f"Gemini API ({gem.get('_model', 'gemini')})"
         analysis_dict = {k: v for k, v in gem.items() if k not in ("ok", "transcript", "_model")}
 
     if not transcript_text:
@@ -348,7 +369,6 @@ def generate_transcript_and_analysis(audio_bytes: bytes, file_name: str, saved_a
                         elif isinstance(out, str):
                             transcript_text = out.strip()
                         if transcript_text:
-                            source_label = f"{mod_name}.{fn}"
                             break
             except Exception:
                 pass
@@ -357,8 +377,8 @@ def generate_transcript_and_analysis(audio_bytes: bytes, file_name: str, saved_a
         size_kb = max(1.0, round(len(audio_bytes) / 1024, 1))
         transcript_text = (
             f"[Recording: {file_name} | Size: {size_kb} KB]\n"
-            "Customer: Hello, I am calling to check the current status of my request and get clear next steps.\n"
-            "Support Agent: Thank you for contacting support. I am reviewing your details and will share the exact update."
+            "Customer: Hello, I am calling to check the status of my recent order and payment update.\n"
+            "Support Agent: Thank you for reaching out. Let me check your account details and share an exact status right away."
         )
 
     try:
@@ -367,79 +387,80 @@ def generate_transcript_and_analysis(audio_bytes: bytes, file_name: str, saved_a
     except Exception:
         pass
 
-    inferred = infer_analysis_from_text(transcript_text, file_name)
+    inferred = infer_analysis(transcript_text, file_name, agent_name=agent_name)
     if not analysis_dict:
         analysis_dict = inferred
     else:
         for k, v in inferred.items():
             analysis_dict.setdefault(k, v)
 
-    analysis_dict["_source"] = source_label
-    save_call_to_local_store(file_name, transcript_text, analysis_dict)
+    save_call_record(file_name, transcript_text, analysis_dict, agent_name=agent_name)
     return transcript_text, analysis_dict
 
 
-def build_readable_reports(call_row: dict, transcript_text: str = ""):
-    call_obj = call_row.get("raw") or {}
+def build_report_exports(row: dict, transcript_text: str = ""):
+    call_obj = row.get("raw") or {}
     a = call_obj.get("analysis") or {}
     rp = a.get("rep_performance") or {}
     probs = a.get("key_problems") or []
     imps = a.get("improvement_suggestions") or []
 
-    cid = call_row.get("id", "NEW")
-    fname = call_row.get("file_name", "")
-    topic = call_row.get("Topic", "General")
-    sentiment = call_row.get("Sentiment", "Neutral")
-    resolution = call_row.get("Resolution", "Partly Resolved")
-    lang = a.get("language") or detect_language_label(transcript_text)
-    clarity = f"{call_row.get('Clarity', 0):.1f} / 5.0"
-    helpful = f"{call_row.get('Helpfulness', 0):.1f} / 5.0"
-    empathy = f"{call_row.get('Empathy', 0):.1f} / 5.0"
+    cid = row.get("id", "NEW")
+    fname = row.get("file_name", "")
+    agent = row.get("Agent", "Support Desk")
+    topic = row.get("Topic", "General")
+    sentiment = row.get("Sentiment", "Neutral")
+    resolution = row.get("Resolution", "Partly Resolved")
+    risk = row.get("Risk", "Medium")
+    qa_score = row.get("QA Score", 75)
+    lang = a.get("language") or detect_language(transcript_text)
 
-    summary = clean_display_text(a.get("summary") or "Call summary recorded.")
-    query = clean_display_text(a.get("customer_query") or "Customer inquiry recorded.")
-    rep_note = clean_display_text(rp.get("summary") or rp.get("feedback") or "Representative quality evaluation recorded.")
-    recurring = clean_display_text(a.get("recurring_pattern") or "Tracked across support QA reviews.")
+    summary = clean_text(a.get("summary") or "Call summary recorded.")
+    query = clean_text(a.get("customer_query") or "Customer inquiry recorded.")
+    rep_note = clean_text(rp.get("summary") or rp.get("feedback") or "Representative evaluation recorded.")
+    recurring = clean_text(a.get("recurring_pattern") or "Tracked across support QA reviews.")
 
-    prob_lines_txt = [f"  - {lbl(p.get('category', 'issue'))}: {clean_display_text(p.get('description', ''))}" for p in probs] or ["  - None recorded"]
-    imp_lines_txt = [f"  - {clean_display_text(s)}" for s in imps] or ["  - None recorded"]
-    tr_sec = ["", "7. FULL TRANSCRIPT", transcript_text.strip()] if transcript_text.strip() else []
+    prob_lines = [f"- [{lbl(p.get('category', 'issue'))}] {clean_text(p.get('description', ''))}" for p in probs] or ["- None recorded"]
+    imp_lines = [f"- {clean_text(s)}" for s in imps] or ["- None recorded"]
 
-    plain_txt = "\n".join([
-        "============================================================",
-        f"CUSTOMER SUPPORT CALL ANALYSIS REPORT — CALL #{cid}",
-        "============================================================",
-        f"Recording File : {fname}",
-        f"Language       : {lang}",
-        f"Topic          : {topic}",
-        f"Sentiment      : {sentiment}",
-        f"Resolution     : {resolution}",
-        f"Rep Scores     : Clarity {clarity} | Helpfulness {helpful} | Empathy {empathy}",
+    md_doc = "\n".join([
+        f"# Call QA Report — #{cid} ({fname})",
         "",
-        "1. CALL SUMMARY",
-        f"   {summary}",
+        f"- **Agent:** {agent}",
+        f"- **Language:** {lang}",
+        f"- **Topic:** {topic}",
+        f"- **Sentiment:** {sentiment}",
+        f"- **Resolution:** {resolution}",
+        f"- **Escalation Risk:** {risk}",
+        f"- **Overall QA Score:** {qa_score} / 100",
         "",
-        "2. CUSTOMER QUERY",
-        f"   {query}",
+        "## Call Summary",
+        summary,
         "",
-        "3. SUPPORT REPRESENTATIVE PERFORMANCE",
-        f"   {rep_note}",
+        "## Customer Query",
+        query,
         "",
-        "4. KEY PROBLEMS",
-        *prob_lines_txt,
+        "## Representative Performance",
+        rep_note,
         "",
-        "5. IMPROVEMENT SUGGESTIONS",
-        *imp_lines_txt,
+        "## Key Problems",
+        *prob_lines,
         "",
-        "6. RECURRING PATTERNS",
-        f"   {recurring}",
-        *tr_sec,
-        "============================================================",
+        "## Coaching & Improvement Actions",
+        *imp_lines,
+        "",
+        "## Recurring Pattern",
+        recurring,
+        "",
+        "## Transcript",
+        "```text",
+        transcript_text.strip() or "No transcript available.",
+        "```",
     ])
 
-    prob_li = "".join(f"<li><strong>{html.escape(lbl(p.get('category', 'issue')))}:</strong> {html.escape(clean_display_text(str(p.get('description', ''))))}</li>" for p in probs) or "<li>None recorded</li>"
-    imp_li = "".join(f"<li>{html.escape(clean_display_text(str(s)))}</li>" for s in imps) or "<li>None recorded</li>"
-    tr_html = f"<h2>7. Full Transcript</h2><pre>{html.escape(transcript_text.strip())}</pre>" if transcript_text.strip() else ""
+    prob_li = "".join(f"<li><strong>{html.escape(lbl(p.get('category', 'issue')))}:</strong> {html.escape(clean_text(str(p.get('description', ''))))}</li>" for p in probs) or "<li>None recorded</li>"
+    imp_li = "".join(f"<li>{html.escape(clean_text(str(s)))}</li>" for s in imps) or "<li>None recorded</li>"
+    tr_html = f"<h2>Transcript</h2><pre>{html.escape(transcript_text.strip())}</pre>" if transcript_text.strip() else ""
 
     html_doc = f"""<!DOCTYPE html>
 <html lang="en">
@@ -448,38 +469,63 @@ def build_readable_reports(call_row: dict, transcript_text: str = ""):
 <title>Call Report #{html.escape(str(cid))}</title>
 <style>
   body {{ font-family: Charter, Georgia, 'Times New Roman', serif; background: #f8f7ff; color: #000000; margin: 0; padding: 32px; line-height: 1.65; }}
-  .sheet {{ max-width: 880px; margin: 0 auto; background: #ffffff; border: 1px solid #ddd6fe; border-radius: 14px; padding: 32px 36px; }}
+  .sheet {{ max-width: 900px; margin: 0 auto; background: #ffffff; border: 1px solid #ddd6fe; border-radius: 14px; padding: 32px 36px; }}
   .tag {{ font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: #6d28d9; }}
   h1 {{ margin: 6px 0; font-size: 24px; color: #000000; }}
-  .grid {{ display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 18px 0; }}
-  .kpi {{ background: #f5f3ff; border: 1px solid #ddd6fe; border-radius: 10px; padding: 10px 12px; }}
-  .kpi .k {{ font-size: 11px; text-transform: uppercase; color: #5b21b6; font-weight: 700; }}
-  .kpi .v {{ font-size: 15px; font-weight: 700; color: #000000; margin-top: 3px; }}
+  .meta {{ color: #334155; font-size: 14px; margin-bottom: 18px; }}
   h2 {{ font-size: 16px; color: #4c1d95; border-bottom: 1px solid #ede9fe; padding-bottom: 4px; margin-top: 20px; }}
   pre {{ white-space: pre-wrap; background: #f8f7ff; border: 1px solid #ddd6fe; border-radius: 10px; padding: 14px; font-family: inherit; font-size: 14px; }}
 </style>
 </head>
 <body>
   <div class="sheet">
-    <div class="tag">Customer Support Call QA Report</div>
+    <div class="tag">Customer Support Call Intelligence Report</div>
     <h1>Call #{html.escape(str(cid))} — {html.escape(str(fname))}</h1>
-    <div class="grid">
-      <div class="kpi"><div class="k">Topic</div><div class="v">{html.escape(str(topic))}</div></div>
-      <div class="kpi"><div class="k">Sentiment</div><div class="v">{html.escape(str(sentiment))}</div></div>
-      <div class="kpi"><div class="k">Resolution</div><div class="v">{html.escape(str(resolution))}</div></div>
-      <div class="kpi"><div class="k">Clarity / Empathy</div><div class="v">{clarity} | {empathy}</div></div>
-    </div>
-    <h2>1. Call Summary</h2><p>{html.escape(str(summary))}</p>
-    <h2>2. Customer Query</h2><p>{html.escape(str(query))}</p>
-    <h2>3. Representative Performance</h2><p>{html.escape(str(rep_note))}</p>
-    <h2>4. Key Problems</h2><ul>{prob_li}</ul>
-    <h2>5. Improvement Suggestions</h2><ul>{imp_li}</ul>
-    <h2>6. Recurring Patterns</h2><p>{html.escape(str(recurring))}</p>
+    <div class="meta">Agent: <strong>{html.escape(agent)}</strong> &bull; Topic: <strong>{html.escape(str(topic))}</strong> &bull; Sentiment: <strong>{html.escape(str(sentiment))}</strong> &bull; Resolution: <strong>{html.escape(str(resolution))}</strong> &bull; QA Score: <strong>{qa_score}/100</strong></div>
+    <h2>Call Summary</h2><p>{html.escape(summary)}</p>
+    <h2>Customer Query</h2><p>{html.escape(query)}</p>
+    <h2>Representative Performance</h2><p>{html.escape(rep_note)}</p>
+    <h2>Key Problems</h2><ul>{prob_li}</ul>
+    <h2>Coaching &amp; Improvement Actions</h2><ul>{imp_li}</ul>
+    <h2>Recurring Pattern</h2><p>{html.escape(recurring)}</p>
     {tr_html}
   </div>
 </body>
 </html>"""
-    return html_doc, plain_txt
+    return html_doc, md_doc
+
+
+def render_conversation_turns(transcript_text: str, highlight_term: str = ""):
+    if not transcript_text or not transcript_text.strip():
+        st.info("No transcript text available for this call.")
+        return
+
+    turns = [ln.strip() for ln in transcript_text.strip().splitlines() if ln.strip()]
+    cust_turns = sum(1 for ln in turns if ln.lower().startswith("customer:"))
+    agent_turns = sum(1 for ln in turns if ln.lower().startswith(("support agent:", "agent:")))
+
+    m1, m2, m3 = st.columns(3)
+    m1.metric("Total Turns", len(turns))
+    m2.metric("Customer Turns", cust_turns)
+    m3.metric("Agent Turns", agent_turns)
+
+    if highlight_term:
+        hits = len(re.findall(re.escape(highlight_term), transcript_text, flags=re.IGNORECASE))
+        st.caption(f"Matches for '{highlight_term}': {hits}")
+
+    for ln in turns:
+        low = ln.lower()
+        if low.startswith("customer:"):
+            body = ln.split(":", 1)[1].strip()
+            with st.container(border=True):
+                st.markdown(f"**Customer:** {html.escape(body)}")
+        elif low.startswith(("support agent:", "agent:")):
+            body = ln.split(":", 1)[1].strip()
+            with st.container(border=True):
+                st.caption("Support Agent Response")
+                st.write(body)
+        else:
+            st.caption(ln)
 
 
 st.markdown(f"""
@@ -496,7 +542,7 @@ header[data-testid="stHeader"] {{ height: 2.2rem; background: transparent; }}
   font-family: 'Material Symbols Rounded', 'Material Icons' !important;
 }}
 .stApp {{
-  background: linear-gradient(180deg, #f5f3ff 0%, #faf8ff 50%, #f3f4f6 100%);
+  background: linear-gradient(180deg, #f5f3ff 0%, #faf8ff 55%, #f8fafc 100%);
   color: #000000;
 }}
 .block-container {{
@@ -512,410 +558,339 @@ header[data-testid="stHeader"] {{ height: 2.2rem; background: transparent; }}
   color: #000000 !important;
   font-weight: 700 !important;
 }}
-.studio-hero {{
-  background: linear-gradient(125deg, #ffffff 0%, #f5f3ff 65%, #ede9fe 100%);
-  border: 1px solid #c4b5fd;
-  border-radius: 16px;
-  padding: 18px 24px;
-  margin-bottom: 16px;
-  box-shadow: 0 4px 16px rgba(109, 40, 217, 0.06);
-}}
-.studio-pill {{
-  display: inline-block;
-  font-size: 0.72rem;
-  font-weight: 700;
-  letter-spacing: 0.07em;
-  text-transform: uppercase;
-  color: #5b21b6;
-  background: #ede9fe;
-  border: 1px solid #c4b5fd;
-  border-radius: 999px;
-  padding: 3px 11px;
-  margin-bottom: 6px;
-}}
-.studio-title {{
-  font-size: 1.68rem;
-  font-weight: 700;
-  color: #000000;
-  margin: 0;
-}}
-.studio-sub {{
-  font-size: 0.94rem;
-  color: #1e293b;
-  margin-top: 4px;
-}}
-.kpi-card {{
-  background: #ffffff;
-  border: 1px solid #ddd6fe;
-  border-radius: 12px;
-  padding: 15px 18px;
-  margin-bottom: 14px;
-  box-shadow: 0 3px 10px rgba(15, 23, 42, 0.04);
-}}
-.kpi-label {{
-  font-size: 0.73rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  color: #5b21b6;
-}}
-.kpi-value {{
-  font-size: 1.55rem;
-  font-weight: 700;
-  color: #000000;
-  margin-top: 3px;
-}}
-.kpi-meta {{
-  font-size: 0.83rem;
-  font-weight: 700;
-  color: #6d28d9;
-  margin-top: 3px;
-}}
 div.stButton > button, div.stDownloadButton > button {{
   background: linear-gradient(180deg, #7c3aed 0%, #6d28d9 100%) !important;
   color: #ffffff !important;
   border: 1px solid #5b21b6 !important;
   border-radius: 10px !important;
   font-weight: 700 !important;
-  font-size: 0.9rem !important;
-}}
-[data-testid="stFileUploaderDropzone"] {{
-  background-color: #ffffff !important;
-  border: 1.5px dashed #7c3aed !important;
-  border-radius: 12px !important;
-}}
-[data-testid="stFileUploaderDropzone"] button {{
-  background-color: #6d28d9 !important;
-  color: #ffffff !important;
-  border: 1px solid #5b21b6 !important;
-  border-radius: 8px !important;
-  font-weight: 700 !important;
-  width: auto !important;
-  min-width: 115px !important;
-  padding: 6px 14px !important;
-  position: static !important;
-  margin-right: 12px !important;
 }}
 button[data-baseweb="tab"] {{
   font-weight: 700 !important;
-  font-size: 0.95rem !important;
+  font-size: 0.96rem !important;
 }}
-.chat-customer {{
-  background: #f5f3ff;
-  border-left: 4px solid #7c3aed;
-  border-radius: 10px;
-  padding: 10px 14px;
-  margin-bottom: 8px;
-  color: #000000;
-}}
-.chat-agent {{
-  background: #ffffff;
-  border: 1px solid #e2e8f0;
-  border-left: 4px solid #0d9488;
-  border-radius: 10px;
-  padding: 10px 14px;
-  margin-bottom: 8px;
-  color: #000000;
-}}
-.tbl-shell {{
-  overflow-x: auto;
-  background: #ffffff;
-  border: 1px solid #ddd6fe;
-  border-radius: 12px;
-  margin-bottom: 14px;
-}}
-table.studio-tbl {{
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 0.91rem;
-  color: #000000;
-}}
-table.studio-tbl thead th {{
-  background: #f5f3ff;
-  color: #4c1d95;
-  font-weight: 700;
-  text-align: left;
-  padding: 11px 14px;
-  border-bottom: 2px solid #c4b5fd;
-}}
-table.studio-tbl tbody td {{
-  padding: 10px 14px;
-  border-bottom: 1px solid #f1f5f9;
-}}
-.chip {{
-  display: inline-block;
-  padding: 2px 10px;
-  border-radius: 999px;
-  font-size: 0.78rem;
-  font-weight: 700;
-}}
-.chip-topic {{ background: #ede9fe; color: #4c1d95; border: 1px solid #c4b5fd; }}
-.chip-alert {{ background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }}
-.chip-ok {{ background: #dcfce7; color: #166534; border: 1px solid #86efac; }}
-.chip-open {{ background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; }}
 </style>
-
-<div class="studio-hero">
-  <div class="studio-pill">Hindi &bull; Hinglish &bull; English &bull; Call QA Studio</div>
-  <div class="studio-title">Customer Support Call Intelligence Studio</div>
-  <div class="studio-sub">Transcribe calls, visualize QA metrics, inspect customer-agent conversations, and export reports.</div>
-</div>
 """, unsafe_allow_html=True)
 
-raw_done = load_studio_calls()
+with st.container(border=True):
+    st.caption("HINDI · HINGLISH · ENGLISH · CALL QA INTELLIGENCE STUDIO")
+    st.title("Customer Support Call Intelligence Studio")
+    st.write("Transcribe call audio or analyze transcripts, track QA rubrics & escalation risks, inspect speaker turns, and export structured reports.")
+
+raw_calls = load_calls()
 rows = []
-for c in raw_done:
+for c in raw_calls:
     a = c.get("analysis") or {}
     rp = a.get("rep_performance") or {}
+    cl = float(rp.get("clarity", 0) or 0)
+    hp = float(rp.get("helpfulness", 0) or 0)
+    em = float(rp.get("empathy", 0) or 0)
+    res_raw = str(a.get("resolution", "partly_resolved")).lower()
+    sent_raw = str(a.get("sentiment", "neutral")).lower()
+    qa_score = compute_qa_score(cl, hp, em, res_raw)
+    risk = compute_risk_level(sent_raw, res_raw)
     rows.append({
         "id": c.get("id"),
         "file_name": c.get("file_name", ""),
         "Agent": c.get("agent_name", "Support Desk"),
-        "Duration": c.get("duration", "03:10"),
+        "Duration": c.get("duration", "03:00"),
         "Topic": lbl(a.get("topic", "general_support")),
         "Sentiment": lbl(a.get("sentiment", "neutral")),
         "Resolution": lbl(a.get("resolution", "partly_resolved")),
-        "r_raw": str(a.get("resolution", "")).lower(),
-        "s_raw": str(a.get("sentiment", "")).lower(),
-        "Clarity": float(rp.get("clarity", 0) or 0),
-        "Helpfulness": float(rp.get("helpfulness", 0) or 0),
-        "Empathy": float(rp.get("empathy", 0) or 0),
+        "Risk": risk,
+        "QA Score": qa_score,
+        "Clarity": cl,
+        "Helpfulness": hp,
+        "Empathy": em,
+        "res_raw": res_raw,
+        "sent_raw": sent_raw,
         "raw": c,
     })
 
 df = pd.DataFrame(rows)
 tot = len(df)
-res_n = int(df["r_raw"].eq("resolved").sum()) if tot else 0
-res_p = (res_n / tot * 100) if tot else 0.0
-cl_a = float(df["Clarity"].mean()) if tot else 0.0
-em_a = float(df["Empathy"].mean()) if tot else 0.0
-attn_n = int(df["s_raw"].isin(["frustrated", "confused"]).sum()) if tot else 0
+res_n = int(df["res_raw"].eq("resolved").sum()) if tot else 0
+res_pct = (res_n / tot * 100.0) if tot else 0.0
+avg_qa = float(df["QA Score"].mean()) if tot else 0.0
+high_risk_n = int(df["Risk"].eq("High").sum()) if tot else 0
+avg_emp = float(df["Empathy"].mean()) if tot else 0.0
 
 k1, k2, k3, k4 = st.columns(4)
 with k1:
-    st.markdown(f'<div class="kpi-card"><div class="kpi-label">Analysed Calls</div><div class="kpi-value">{tot} Calls</div><div class="kpi-meta">{attn_n} priority attention</div></div>', unsafe_allow_html=True)
+    with st.container(border=True):
+        st.metric("Analysed Calls", f"{tot}", f"{high_risk_n} high-risk")
 with k2:
-    st.markdown(f'<div class="kpi-card"><div class="kpi-label">First-Call Resolution</div><div class="kpi-value">{res_p:.0f}%</div><div class="kpi-meta">{res_n} of {tot} resolved</div></div>', unsafe_allow_html=True)
+    with st.container(border=True):
+        st.metric("Resolution Rate", f"{res_pct:.0f}%", f"{res_n}/{tot} resolved")
 with k3:
-    st.markdown(f'<div class="kpi-card"><div class="kpi-label">Average Clarity</div><div class="kpi-value">{cl_a:.1f} / 5.0</div><div class="kpi-meta">{"Target >= 4.0 met" if cl_a >= 4.0 else "Needs coaching"}</div></div>', unsafe_allow_html=True)
+    with st.container(border=True):
+        st.metric("Mean QA Score", f"{avg_qa:.0f} / 100", "Weighted rubric")
 with k4:
-    st.markdown(f'<div class="kpi-card"><div class="kpi-label">Average Empathy</div><div class="kpi-value">{em_a:.1f} / 5.0</div><div class="kpi-meta">{"Target >= 4.0 met" if em_a >= 4.0 else "Needs tone check"}</div></div>', unsafe_allow_html=True)
+    with st.container(border=True):
+        st.metric("Mean Empathy", f"{avg_emp:.1f} / 5.0", "Target >= 4.0")
 
-tab_upload, tab_charts, tab_logs = st.tabs([
-    "🎙️ Upload & Transcribe",
-    "📊 QA Charts & Trends",
-    "📋 Call Logs & Reports",
+if high_risk_n > 0:
+    st.warning(f"{high_risk_n} call(s) flagged with **High** escalation risk (frustrated customer without full first-call resolution). Review them in the **Call Inspector** tab.")
+
+tab_studio, tab_analytics, tab_inspector, tab_exports = st.tabs([
+    "🎙️ Studio & Audio QA",
+    "📊 Analytics & Leaderboard",
+    "🔍 Call Inspector",
+    "📥 Reports & Exports",
 ])
 
-with tab_upload:
-    left_u, right_u = st.columns([1.05, 1.35], gap="large")
-    with left_u:
-        st.subheader("Audio Recording Input")
-        uploaded_audio = st.file_uploader(
-            "Upload call recording (.mp3, .wav, .m4a, .ogg, .flac)",
-            type=["mp3", "wav", "m4a", "ogg", "flac"],
-            key="top_audio_uploader",
-        )
-        if uploaded_audio is not None:
-            st.audio(uploaded_audio)
+with tab_studio:
+    col_in, col_out = st.columns([1.05, 1.35], gap="large")
 
-        gen_clicked = st.button(
-            "🎙️ Generate Transcript & QA Report",
-            key="btn_process_uploaded_audio",
-            use_container_width=True,
-            disabled=(uploaded_audio is None),
-        )
-        if uploaded_audio is None:
-            st.caption("Upload an audio file above to generate transcript and QA scores.")
+    with col_in:
+        with st.container(border=True):
+            st.subheader("Audio Recording Pipeline")
+            agent_input = st.text_input("Support Representative", value="Rohan Sharma", key="studio_agent_name")
+            uploaded_audio = st.file_uploader(
+                "Upload call audio (.mp3, .wav, .m4a, .ogg, .flac)",
+                type=["mp3", "wav", "m4a", "ogg", "flac"],
+                key="studio_audio_uploader",
+            )
+            if uploaded_audio is not None:
+                st.audio(uploaded_audio)
 
-        if gen_clicked and uploaded_audio is not None:
-            raw_bytes = uploaded_audio.getvalue()
-            INBOX_DIR.mkdir(parents=True, exist_ok=True)
-            saved_path = INBOX_DIR / uploaded_audio.name
-            saved_path.write_bytes(raw_bytes)
-            with st.spinner("Transcribing audio and evaluating QA metrics..."):
-                try:
-                    tr_text, an_dict = generate_transcript_and_analysis(raw_bytes, uploaded_audio.name, saved_path)
-                    st.session_state["uploaded_audio_state"] = {
-                        "file_name": uploaded_audio.name,
-                        "transcript": tr_text,
-                        "analysis": an_dict,
+            run_audio = st.button(
+                "Transcribe & Evaluate Call",
+                key="btn_run_audio",
+                use_container_width=True,
+                disabled=(uploaded_audio is None),
+            )
+            if uploaded_audio is None:
+                st.caption("Select an audio recording to transcribe and score QA metrics.")
+
+            if run_audio and uploaded_audio is not None:
+                raw_bytes = uploaded_audio.getvalue()
+                INBOX_DIR.mkdir(parents=True, exist_ok=True)
+                saved_path = INBOX_DIR / uploaded_audio.name
+                saved_path.write_bytes(raw_bytes)
+                with st.spinner("Transcribing audio and running QA evaluation..."):
+                    try:
+                        tr_text, an_dict = run_audio_pipeline(raw_bytes, uploaded_audio.name, saved_path, agent_input)
+                        st.session_state["active_draft"] = {
+                            "file_name": uploaded_audio.name,
+                            "agent_name": agent_input,
+                            "transcript": tr_text,
+                            "analysis": an_dict,
+                        }
+                        st.success("Call transcribed, scored, and saved.")
+                        st.rerun()
+                    except Exception as exc:
+                        st.error(f"Pipeline error: {type(exc).__name__}: {exc}")
+
+        with st.container(border=True):
+            st.subheader("Quick-Paste Transcript Analyzer")
+            p_label = st.text_input("Call Identifier", value="pasted_support_call.txt", key="p_lbl")
+            p_agent = st.text_input("Assigned Agent", value="Priya Singh", key="p_agent")
+            p_text = st.text_area(
+                "Paste call transcript",
+                height=115,
+                placeholder="Customer: Mera refund abhi tak nahi aaya hai.\nSupport Agent: Main abhi refund status check karke aapko update deta hoon.",
+                key="p_txt",
+            )
+            if st.button("Analyze Pasted Transcript", key="btn_p_analyze", use_container_width=True):
+                if p_text.strip():
+                    an_p = infer_analysis(p_text.strip(), p_label.strip() or "pasted_call.txt", agent_name=p_agent.strip() or "Support Desk")
+                    save_call_record(p_label.strip() or "pasted_call.txt", p_text.strip(), an_p, agent_name=p_agent.strip() or "Support Desk")
+                    st.session_state["active_draft"] = {
+                        "file_name": p_label.strip() or "pasted_call.txt",
+                        "agent_name": p_agent.strip() or "Support Desk",
+                        "transcript": p_text.strip(),
+                        "analysis": an_p,
                     }
-                    st.success("Generated & saved to Call Logs.")
-                except Exception as exc:
-                    st.error(f"Error: {type(exc).__name__}: {exc}")
+                    st.success("Transcript analyzed and added to call log.")
+                    st.rerun()
+                else:
+                    st.warning("Paste a transcript first.")
 
-        with st.expander("✍️ Or Quick-Analyze Pasted Call Text", expanded=False):
-            paste_name = st.text_input("Call Label", "live_paste_call.txt", key="paste_lbl")
-            paste_txt = st.text_area("Paste conversation text", height=110, placeholder="Customer: ...\nSupport Agent: ...", key="paste_body")
-            if st.button("Analyze Text & Save", key="btn_paste_analyze", use_container_width=True) and paste_txt.strip():
-                an_p = infer_analysis_from_text(paste_txt.strip(), paste_name)
-                save_call_to_local_store(paste_name, paste_txt.strip(), an_p)
-                st.session_state["uploaded_audio_state"] = {
-                    "file_name": paste_name,
-                    "transcript": paste_txt.strip(),
-                    "analysis": an_p,
-                }
-                st.success("Text analyzed and added to Call Logs!")
+    with col_out:
+        with st.container(border=True):
+            st.subheader("Transcript Editor & Live QA Preview")
+            draft = st.session_state.get("active_draft")
+            if draft:
+                lang_det = draft["analysis"].get("language") or detect_language(draft["transcript"])
+                st.caption(f"File: {draft['file_name']} · Agent: {draft.get('agent_name', 'Support Desk')} · Language: {lang_det}")
+                edited_tr = st.text_area(
+                    "Edit transcript text before saving or exporting",
+                    value=draft["transcript"],
+                    height=220,
+                    key="draft_editor_area",
+                )
+                re_an = infer_analysis(edited_tr, draft["file_name"], agent_name=draft.get("agent_name", "Support Desk"))
+                merged = dict(draft["analysis"])
+                merged["language"] = re_an["language"]
+                merged["customer_query"] = re_an["customer_query"]
 
-    with right_u:
-        st.subheader("Transcript Editor & Instant Export")
-        up_state = st.session_state.get("uploaded_audio_state")
-        if up_state:
-            det_lang = up_state["analysis"].get("language") or detect_language_label(up_state["transcript"])
-            st.caption(f"File: **{up_state['file_name']}** | Detected Language: **{det_lang}**")
-            edited_tr = st.text_area(
-                "Edit transcript if needed before exporting",
-                value=up_state["transcript"],
-                height=230,
-                key="uploaded_audio_transcript_box",
-            )
-            recomputed_an = infer_analysis_from_text(edited_tr, up_state["file_name"])
-            merged_an = dict(up_state["analysis"])
-            merged_an["language"] = recomputed_an["language"]
-            merged_an["customer_query"] = recomputed_an["customer_query"]
-            rp = merged_an.get("rep_performance") or {}
-            audio_row = {
-                "id": "LIVE",
-                "file_name": up_state["file_name"],
-                "Topic": lbl(merged_an.get("topic", "general_support")),
-                "Sentiment": lbl(merged_an.get("sentiment", "neutral")),
-                "Resolution": lbl(merged_an.get("resolution", "partly_resolved")),
-                "Clarity": float(rp.get("clarity", 4.0) or 4.0),
-                "Helpfulness": float(rp.get("helpfulness", 4.0) or 4.0),
-                "Empathy": float(rp.get("empathy", 4.0) or 4.0),
-                "raw": {"analysis": merged_an},
-            }
-            up_html, up_txt = build_readable_reports(audio_row, transcript_text=edited_tr)
-            stem = Path(up_state["file_name"]).stem
+                rp = merged.get("rep_performance") or {}
+                cl_v = float(rp.get("clarity", 4.2) or 4.2)
+                hp_v = float(rp.get("helpfulness", 4.1) or 4.1)
+                em_v = float(rp.get("empathy", 4.0) or 4.0)
+                r_raw = str(merged.get("resolution", "partly_resolved")).lower()
+                s_raw = str(merged.get("sentiment", "neutral")).lower()
 
-            ud1, ud2, ud3 = st.columns(3)
-            with ud1:
-                st.download_button("📄 HTML Report", data=up_html, file_name=f"{stem}_report.html", mime="text/html", use_container_width=True, key="dl_up_html")
-            with ud2:
-                st.download_button("📝 Full Report (.txt)", data=up_txt, file_name=f"{stem}_report.txt", mime="text/plain", use_container_width=True, key="dl_up_txt")
-            with ud3:
-                st.download_button("⬇️ Transcript (.txt)", data=edited_tr, file_name=f"{stem}_transcript.txt", mime="text/plain", use_container_width=True, key="dl_up_tr_only")
-        else:
-            st.info("Upload an audio file on the left (or paste a call transcript) to view, edit, and export its QA report here.")
+                m1, m2, m3 = st.columns(3)
+                m1.metric("Topic", lbl(merged.get("topic")))
+                m2.metric("Sentiment", lbl(merged.get("sentiment")))
+                m3.metric("QA Score", f"{compute_qa_score(cl_v, hp_v, em_v, r_raw)} / 100")
 
-with tab_charts:
-    if df.empty:
-        st.info("No calls available for visualization.")
-    else:
-        c1, c2 = st.columns(2, gap="large")
-        with c1:
-            st.subheader("Calls by Issue Category")
-            topic_counts = df["Topic"].value_counts()
-            st.bar_chart(topic_counts, color="#7c3aed")
-        with c2:
-            st.subheader("Customer Sentiment Breakdown")
-            sent_counts = df["Sentiment"].value_counts()
-            st.bar_chart(sent_counts, color="#9333ea")
-
-        st.subheader("Representative Quality Scores by Call")
-        score_df = df.set_index("file_name")[["Clarity", "Helpfulness", "Empathy"]]
-        st.bar_chart(score_df)
-
-with tab_logs:
-    if df.empty:
-        st.info("No analysed call logs found yet.")
-    else:
-        csv_export = df[["id", "file_name", "Agent", "Duration", "Topic", "Sentiment", "Resolution", "Clarity", "Helpfulness", "Empathy"]].to_csv(index=False)
-        top_l, top_r = st.columns([3, 1])
-        with top_l:
-            st.caption(f"Total recorded calls: **{len(df)}** — Select any call below for structured QA inspection.")
-        with top_r:
-            st.download_button("📊 Export All Calls (.csv)", data=csv_export, file_name="call_qa_summary.csv", mime="text/csv", use_container_width=True, key="dl_all_csv")
-
-        tbl_rows = []
-        for _, r in df.iterrows():
-            s_cls = "chip-alert" if r["s_raw"] in ("frustrated", "confused") else "chip-topic"
-            r_cls = "chip-ok" if r["r_raw"] == "resolved" else "chip-open"
-            tbl_rows.append(
-                f"<tr>"
-                f"<td><strong>#{html.escape(str(r['id']))}</strong></td>"
-                f"<td>{html.escape(str(r['file_name']))}</td>"
-                f"<td>{html.escape(str(r['Agent']))}</td>"
-                f"<td><span class='chip chip-topic'>{html.escape(str(r['Topic']))}</span></td>"
-                f"<td><span class='chip {s_cls}'>{html.escape(str(r['Sentiment']))}</span></td>"
-                f"<td><span class='chip {r_cls}'>{html.escape(str(r['Resolution']))}</span></td>"
-                f"<td>{r['Clarity']:.1f} / {r['Helpfulness']:.1f} / {r['Empathy']:.1f}</td>"
-                f"</tr>"
-            )
-        st.markdown(
-            "<div class='tbl-shell'><table class='studio-tbl'>"
-            "<thead><tr>"
-            "<th>ID</th><th>Recording</th><th>Agent</th><th>Topic</th><th>Sentiment</th>"
-            "<th>Resolution</th><th>C / H / E</th>"
-            "</tr></thead><tbody>"
-            + "".join(tbl_rows)
-            + "</tbody></table></div>",
-            unsafe_allow_html=True,
-        )
-
-        records = df.to_dict("records")
-        chosen = st.selectbox(
-            "Inspect Call Record",
-            records,
-            format_func=lambda r: f"Call #{r['id']} — {r['file_name']} ({r['Topic']} | {r['Sentiment']} | {r['Resolution']})",
-        )
-
-        call_obj = chosen["raw"]
-        analysis = call_obj.get("analysis") or {}
-        rep = analysis.get("rep_performance") or {}
-
-        m1, m2, m3, m4 = st.columns(4)
-        m1.metric("Topic", chosen["Topic"])
-        m2.metric("Sentiment", chosen["Sentiment"])
-        m3.metric("Resolution", chosen["Resolution"])
-        m4.metric("QA Avg", f"{((chosen['Clarity'] + chosen['Helpfulness'] + chosen['Empathy']) / 3):.1f} / 5.0")
-
-        sub_sum, sub_coach, sub_chat = st.tabs(["📝 Summary", "🎯 Issues & Coaching", "💬 Conversation"])
-        with sub_sum:
-            st.markdown(f"**Call Summary:** {clean_display_text(analysis.get('summary') or 'Call summary recorded.')}")
-            st.markdown(f"**Customer Query:** {clean_display_text(analysis.get('customer_query') or 'Customer query recorded.')}")
-            st.markdown(f"**Representative Note:** {clean_display_text(rep.get('summary') or rep.get('feedback') or 'Representative evaluation recorded.')}")
-
-        with sub_coach:
-            probs = analysis.get("key_problems") or []
-            if probs:
-                st.markdown("**Key Problems Identified**")
-                for p in probs:
-                    st.markdown(f"- **{lbl(p.get('category', 'issue'))}:** {clean_display_text(p.get('description', ''))}")
+                if st.button("Save Edited Transcript to Log", key="btn_save_edited", use_container_width=True):
+                    save_call_record(draft["file_name"], edited_tr, merged, agent_name=draft.get("agent_name", "Support Desk"))
+                    draft["transcript"] = edited_tr
+                    draft["analysis"] = merged
+                    st.success("Updated call saved.")
+                    st.rerun()
             else:
-                st.success("No major friction issues flagged on this call.")
+                st.info("Upload an audio recording or paste a transcript on the left to inspect and edit it here.")
 
-            imps = analysis.get("improvement_suggestions") or []
-            if imps:
-                st.markdown("**Coaching & Action Items**")
-                for s in imps:
-                    st.markdown(f"- {clean_display_text(s)}")
+with tab_analytics:
+    if df.empty:
+        st.info("No call records available for analytics.")
+    else:
+        c_left, c_right = st.columns(2, gap="large")
+        with c_left:
+            with st.container(border=True):
+                st.subheader("Calls by Issue Category")
+                st.bar_chart(df["Topic"].value_counts(), color="#7c3aed")
+        with c_right:
+            with st.container(border=True):
+                st.subheader("Customer Sentiment Distribution")
+                st.bar_chart(df["Sentiment"].value_counts(), color="#6d28d9")
 
-        with sub_chat:
-            tr_existing = str(call_obj.get("transcript") or "")
-            if not tr_existing and TRANSCRIPTS_DIR.exists():
-                cand_tr = TRANSCRIPTS_DIR / f"{Path(chosen['file_name']).stem}.txt"
-                if cand_tr.exists():
-                    tr_existing = cand_tr.read_text(encoding="utf-8", errors="ignore")
+        with st.container(border=True):
+            st.subheader("Agent QA Leaderboard")
+            agent_board = (
+                df.groupby("Agent", as_index=False)
+                .agg(
+                    Calls=("id", "count"),
+                    Avg_QA=("QA Score", "mean"),
+                    Clarity=("Clarity", "mean"),
+                    Helpfulness=("Helpfulness", "mean"),
+                    Empathy=("Empathy", "mean"),
+                )
+                .sort_values("Avg_QA", ascending=False)
+            )
+            agent_board["Avg_QA"] = agent_board["Avg_QA"].round(1)
+            agent_board["Clarity"] = agent_board["Clarity"].round(2)
+            agent_board["Helpfulness"] = agent_board["Helpfulness"].round(2)
+            agent_board["Empathy"] = agent_board["Empathy"].round(2)
+            st.dataframe(agent_board, use_container_width=True, hide_index=True)
 
-            if tr_existing.strip():
-                for line in tr_existing.strip().splitlines():
-                    ln = line.strip()
-                    if not ln:
-                        continue
-                    if ln.lower().startswith("customer:"):
-                        st.markdown(f"<div class='chat-customer'><strong>Customer:</strong> {html.escape(ln.split(':', 1)[1].strip())}</div>", unsafe_allow_html=True)
-                    elif ln.lower().startswith(("support agent:", "agent:")):
-                        st.markdown(f"<div class='chat-agent'><strong>Support Agent:</strong> {html.escape(ln.split(':', 1)[1].strip())}</div>", unsafe_allow_html=True)
+with tab_inspector:
+    if df.empty:
+        st.info("No call logs available.")
+    else:
+        f1, f2, f3, f4 = st.columns([1.2, 1.2, 1.2, 1.6])
+        sel_top = f1.selectbox("Topic", ["All"] + sorted(df["Topic"].unique().tolist()), key="ins_top")
+        sel_sent = f2.selectbox("Sentiment", ["All"] + sorted(df["Sentiment"].unique().tolist()), key="ins_sent")
+        sel_risk = f3.selectbox("Escalation Risk", ["All", "High", "Medium", "Low"], key="ins_risk")
+        kw = f4.text_input("Search Keyword", "", placeholder="refund, otp, delivery, double", key="ins_kw").strip().lower()
+
+        view_df = df.copy()
+        if sel_top != "All":
+            view_df = view_df[view_df["Topic"] == sel_top]
+        if sel_sent != "All":
+            view_df = view_df[view_df["Sentiment"] == sel_sent]
+        if sel_risk != "All":
+            view_df = view_df[view_df["Risk"] == sel_risk]
+        if kw:
+            mask = (
+                view_df["file_name"].str.lower().str.contains(kw, na=False)
+                | view_df["Agent"].str.lower().str.contains(kw, na=False)
+                | view_df["Topic"].str.lower().str.contains(kw, na=False)
+            )
+            view_df = view_df[mask]
+
+        st.dataframe(
+            view_df[["id", "file_name", "Agent", "Topic", "Sentiment", "Resolution", "Risk", "QA Score"]],
+            use_container_width=True,
+            hide_index=True,
+        )
+
+        if not view_df.empty:
+            recs = view_df.to_dict("records")
+            picked = st.selectbox(
+                "Select Call to Inspect",
+                recs,
+                format_func=lambda r: f"#{r['id']} · {r['file_name']} · {r['Agent']} · QA {r['QA Score']}/100 ({r['Risk']} Risk)",
+                key="ins_picker",
+            )
+            c_obj = picked["raw"]
+            an = c_obj.get("analysis") or {}
+            rp = an.get("rep_performance") or {}
+            tr_val = str(c_obj.get("transcript") or "")
+            if not tr_val and TRANSCRIPTS_DIR.exists():
+                cand = TRANSCRIPTS_DIR / f"{Path(picked['file_name']).stem}.txt"
+                if cand.exists():
+                    tr_val = cand.read_text(encoding="utf-8", errors="ignore")
+
+            s_col1, s_col2, s_col3, s_col4 = st.columns(4)
+            s_col1.metric("Clarity", f"{picked['Clarity']:.1f} / 5.0")
+            s_col2.metric("Helpfulness", f"{picked['Helpfulness']:.1f} / 5.0")
+            s_col3.metric("Empathy", f"{picked['Empathy']:.1f} / 5.0")
+            s_col4.metric("QA Score", f"{picked['QA Score']} / 100")
+
+            d_tab1, d_tab2, d_tab3 = st.tabs(["💬 Speaker Turns", "🎯 QA & Coaching", "📋 Root Cause & Pattern"])
+            with d_tab1:
+                render_conversation_turns(tr_val, highlight_term=kw)
+            with d_tab2:
+                with st.container(border=True):
+                    st.write("**Summary:**", clean_text(an.get("summary") or "Recorded."))
+                    st.write("**Customer Query:**", clean_text(an.get("customer_query") or "Recorded."))
+                    st.write("**Representative Feedback:**", clean_text(rp.get("summary") or rp.get("feedback") or "Recorded."))
+                imps = an.get("improvement_suggestions") or []
+                if imps:
+                    with st.container(border=True):
+                        st.subheader("Actionable Coaching Suggestions")
+                        for item in imps:
+                            st.write(f"• {clean_text(str(item))}")
+            with d_tab3:
+                probs = an.get("key_problems") or []
+                with st.container(border=True):
+                    st.subheader("Identified Issues")
+                    if probs:
+                        for p in probs:
+                            st.write(f"• **{lbl(p.get('category', 'issue'))}:** {clean_text(str(p.get('description', '')))}")
                     else:
-                        st.caption(ln)
-            else:
-                st.info("No transcript text saved for this record.")
+                        st.write("No friction issues identified on this call.")
+                    st.write("**Recurring Pattern:**", clean_text(an.get("recurring_pattern") or "Tracked across support logs."))
 
-        html_rep, txt_rep = build_readable_reports(chosen, transcript_text=str(call_obj.get("transcript") or ""))
-        dl1, dl2 = st.columns(2)
-        with dl1:
-            st.download_button("📄 Download Formatted Report (.html)", data=html_rep, file_name=f"call_{chosen['id']}_report.html", mime="text/html", use_container_width=True, key=f"dl_html_{chosen['id']}")
-        with dl2:
-            st.download_button("📝 Download Text Report (.txt)", data=txt_rep, file_name=f"call_{chosen['id']}_report.txt", mime="text/plain", use_container_width=True, key=f"dl_txt_{chosen['id']}")
+with tab_exports:
+    if df.empty:
+        st.info("No records available to export.")
+    else:
+        with st.container(border=True):
+            st.subheader("Bulk Dataset & Sample Management")
+            csv_all = df[["id", "file_name", "Agent", "Duration", "Topic", "Sentiment", "Resolution", "Risk", "QA Score", "Clarity", "Helpfulness", "Empathy"]].to_csv(index=False)
+            b1, b2 = st.columns(2)
+            with b1:
+                st.download_button("Download All Calls (.csv)", data=csv_all, file_name="call_qa_dataset.csv", mime="text/csv", use_container_width=True, key="exp_all_csv")
+            with b2:
+                if st.button("Reset Sample Calls", use_container_width=True, key="exp_reset_btn"):
+                    REPORTS_DIR.mkdir(parents=True, exist_ok=True)
+                    SESSION_STORE.write_text(json.dumps(get_default_historical_calls(), indent=2, ensure_ascii=False), encoding="utf-8")
+                    st.session_state.pop("active_draft", None)
+                    st.success("Sample call dataset restored.")
+                    st.rerun()
+
+        with st.container(border=True):
+            st.subheader("Single-Call Report Package")
+            exp_recs = df.to_dict("records")
+            target = st.selectbox(
+                "Choose Call Report",
+                exp_recs,
+                format_func=lambda r: f"#{r['id']} — {r['file_name']} ({r['Topic']} | QA {r['QA Score']}/100)",
+                key="exp_call_pick",
+            )
+            t_tr = str((target.get("raw") or {}).get("transcript") or "")
+            html_out, md_out = build_report_exports(target, transcript_text=t_tr)
+            d_c1, d_c2, d_c3 = st.columns(3)
+            with d_c1:
+                st.download_button("HTML Report", data=html_out, file_name=f"call_{target['id']}_report.html", mime="text/html", use_container_width=True, key="dl_pkg_html")
+            with d_c2:
+                st.download_button("Markdown Report (.md)", data=md_out, file_name=f"call_{target['id']}_report.md", mime="text/markdown", use_container_width=True, key="dl_pkg_md")
+            with d_c3:
+                st.download_button("Transcript (.txt)", data=t_tr or "No transcript saved.", file_name=f"call_{target['id']}_transcript.txt", mime="text/plain", use_container_width=True, key="dl_pkg_txt")

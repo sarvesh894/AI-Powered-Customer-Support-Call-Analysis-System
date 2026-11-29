@@ -37,22 +37,22 @@ def get_default_historical_calls():
                 "sentiment": "frustrated",
                 "resolution": "partly_resolved",
                 "language": "Hinglish",
-                "summary": "Customer reported a duplicate UPI deduction of Rs. 1,499 on Order #4821 and requested immediate confirmation.",
-                "customer_query": "Duplicate UPI payment deducted twice; customer asked for confirmed refund timeline and reference ID.",
+                "summary": "Customer reported a duplicate UPI deduction of Rs. 1,499 on Order #4821 and requested immediate refund confirmation.",
+                "customer_query": "Duplicate UPI payment deducted twice on Order #4821; customer asked for confirmed reversal timeline and ticket ID.",
                 "rep_performance": {
                     "clarity": 4.2,
                     "helpfulness": 4.0,
                     "empathy": 4.1,
-                    "summary": "Agent verified the duplicate transaction quickly, shared a 24-48 hour reversal window, and issued ticket #RF-90821.",
+                    "summary": "Agent checked transaction status, explained the 24-48 hour auto-reversal window, and issued reference ID #RF-90821.",
                 },
                 "key_problems": [
-                    {"category": "billing_or_payment", "description": "Duplicate UPI payment capture caused by payment gateway timeout."}
+                    {"category": "billing_or_payment", "description": "Duplicate UPI capture during payment gateway callback; repeat occurrence for customer."}
                 ],
                 "improvement_suggestions": [
-                    "Send automated SMS/email receipt with refund reference ID immediately upon duplicate detection.",
-                    "Proactively trigger bank reconciliation alert if reversal exceeds 24 hours.",
+                    "Send instant SMS/email confirmation with refund reference ID immediately upon detecting duplicate charges.",
+                    "Escalate repeat duplicate-debit customers for priority 12-hour settlement tracking.",
                 ],
-                "recurring_pattern": "Recurring duplicate UPI deduction queries during peak evening checkout hours.",
+                "recurring_pattern": "Repeat UPI double-debit complaints during evening checkout spikes.",
             },
         },
         {
@@ -71,22 +71,22 @@ def get_default_historical_calls():
                 "sentiment": "frustrated",
                 "resolution": "partly_resolved",
                 "language": "Hinglish",
-                "summary": "Customer inquired about a delayed shipment that missed its scheduled delivery date.",
-                "customer_query": "Order not marked out for delivery past expected date; requested urgent delivery confirmation.",
+                "summary": "Customer reported a missed delivery date with no out-for-delivery scan; agent prioritized evening dispatch.",
+                "customer_query": "Order missed scheduled delivery date without out-for-delivery update; customer threatened cancellation if delayed further.",
                 "rep_performance": {
                     "clarity": 4.0,
                     "helpfulness": 4.1,
                     "empathy": 3.9,
-                    "summary": "Agent identified the hub delay, prioritized the shipment, and shared courier contact details.",
+                    "summary": "Agent identified the Noida hub hold, applied priority delivery, and shared rider contact details.",
                 },
                 "key_problems": [
-                    {"category": "delivery_or_order_status", "description": "Last-mile hub transit delay without proactive customer notification."}
+                    {"category": "delivery_or_order_status", "description": "Hub hold without proactive customer notification before SLA breach."}
                 ],
                 "improvement_suggestions": [
-                    "Trigger automated delay alerts whenever a package stays at a transit hub over 18 hours.",
-                    "Offer instant rescheduling or priority slot selection in tracking notifications.",
+                    "Trigger automated SMS/app alert whenever a shipment stays at a hub longer than 18 hours.",
+                    "Provide a self-serve delivery slot rescheduler or instant cancellation option before rider dispatch.",
                 ],
-                "recurring_pattern": "Transit hub bottlenecks causing missed SLA alerts on regional deliveries.",
+                "recurring_pattern": "Regional hub delays causing late-evening delivery escalations.",
             },
         },
         {
@@ -104,19 +104,19 @@ def get_default_historical_calls():
                 "sentiment": "satisfied",
                 "resolution": "resolved",
                 "language": "English",
-                "summary": "Customer called to confirm successful receipt of their replacement parcel and expressed satisfaction.",
-                "customer_query": "Confirmation of replacement delivery arrival and positive feedback on support resolution.",
+                "summary": "Customer confirmed safe and timely arrival of a replacement parcel and thanked the support team.",
+                "customer_query": "Follow-up confirmation of replacement delivery condition and closure of ticket.",
                 "rep_performance": {
                     "clarity": 4.7,
                     "helpfulness": 4.6,
                     "empathy": 4.7,
-                    "summary": "Agent responded warmly, verified order closure, and checked for any remaining customer needs.",
+                    "summary": "Agent acknowledged warmly, confirmed order completion, and checked for additional help.",
                 },
                 "key_problems": [],
                 "improvement_suggestions": [
-                    "Log positive replacement turnaround metrics to benchmark carrier SLA performance."
+                    "Use fast replacement turnaround workflows as a benchmark for high-CSAT post-incident recovery."
                 ],
-                "recurring_pattern": "Fast replacement dispatch leads to high first-contact customer satisfaction.",
+                "recurring_pattern": "Proactive replacement dispatch drives strong post-issue satisfaction.",
             },
         },
         {
@@ -135,25 +135,26 @@ def get_default_historical_calls():
                 "sentiment": "confused",
                 "resolution": "resolved",
                 "language": "Hinglish",
-                "summary": "Customer was unable to receive SMS OTP or use an expired password reset link; resolved via email OTP enablement.",
-                "customer_query": "Unable to log in due to missing SMS OTP and expired reset link.",
+                "summary": "Customer could not receive SMS OTP or use an expired reset link; agent enabled email OTP and resolved login on call.",
+                "customer_query": "Blocked account login due to missing SMS OTP and expired password reset link.",
                 "rep_performance": {
                     "clarity": 4.5,
                     "helpfulness": 4.6,
                     "empathy": 4.4,
-                    "summary": "Agent diagnosed the DND SMS block calmly and enabled email OTP to restore account access on the call.",
+                    "summary": "Agent diagnosed DND SMS filtering, enabled email OTP fallback, and verified successful sign-in.",
                 },
                 "key_problems": [
-                    {"category": "login_or_account_access", "description": "SMS OTP blocked by carrier DND filter and short reset-link expiry."}
+                    {"category": "login_or_account_access", "description": "SMS OTP blocked by DND flag and short reset-link TTL causing login friction."}
                 ],
                 "improvement_suggestions": [
-                    "Display an automatic 'Send OTP to Email' fallback button after 20 seconds on the login screen.",
-                    "Extend password reset link validity from 5 minutes to 15 minutes.",
+                    "Offer a one-tap Email OTP fallback after 20 seconds when SMS OTP is delayed.",
+                    "Increase password reset link expiration window from 5 minutes to 15 minutes.",
                 ],
-                "recurring_pattern": "DND-registered mobile numbers frequently require email OTP fallback during login.",
+                "recurring_pattern": "DND-enabled numbers benefit from instant email OTP fallback during sign-in.",
             },
         },
     ]
+
 
 
 def lbl(v):
@@ -179,7 +180,7 @@ def clean_text(val: str) -> str:
     return re.sub(r"\s{2,}", " ", txt).strip()
 
 
-def load_transcript_for_file(file_name: str) -> str:
+def load_transcript(file_name: str) -> str:
     if not file_name or not TRANSCRIPTS_DIR.exists():
         return ""
     stem = Path(file_name).stem
@@ -190,36 +191,29 @@ def load_transcript_for_file(file_name: str) -> str:
     return ""
 
 
-def load_all_calls():
+def load_all():
     combined = []
-    seen_keys = set()
-
+    seen = set()
     try:
         db.init()
         for c in (db.done_calls() or []):
-            cid = str(c.get("id", ""))
-            fname = str(c.get("file_name", ""))
-            key = f"{cid}:{fname}"
-            if key not in seen_keys:
-                seen_keys.add(key)
+            key = f"{c.get('id')}:{c.get('file_name', '')}"
+            if key not in seen:
+                seen.add(key)
                 combined.append(c)
     except Exception:
         pass
-
     if SESSION_STORE.exists():
         try:
             saved = json.loads(SESSION_STORE.read_text(encoding="utf-8"))
             if isinstance(saved, list):
                 for c in saved:
-                    cid = str(c.get("id", ""))
-                    fname = str(c.get("file_name", ""))
-                    key = f"{cid}:{fname}"
-                    if key not in seen_keys:
-                        seen_keys.add(key)
+                    key = f"{c.get('id')}:{c.get('file_name', '')}"
+                    if key not in seen:
+                        seen.add(key)
                         combined.append(c)
         except Exception:
             pass
-
     if not combined:
         seed = get_default_historical_calls()
         try:
@@ -228,11 +222,10 @@ def load_all_calls():
         except Exception:
             pass
         combined = seed
-
     return combined
 
 
-def build_full_report_exports(row: dict, transcript_txt: str):
+def build_exports(row: dict, tr_text: str):
     call_obj = row.get("raw") or {}
     a = call_obj.get("analysis") or {}
     rp = a.get("rep_performance") or {}
@@ -244,88 +237,77 @@ def build_full_report_exports(row: dict, transcript_txt: str):
     topic = row.get("Topic", "General")
     sentiment = row.get("Sentiment", "Neutral")
     resolution = row.get("Resolution", "Partly Resolved")
-    clarity = float(row.get("Clarity", 0.0) or 0.0)
-    helpful = float(row.get("Helpfulness", 0.0) or 0.0)
-    empathy = float(row.get("Empathy", 0.0) or 0.0)
+    summary = clean_text(a.get("summary") or "Recorded.")
+    query = clean_text(a.get("customer_query") or "Recorded.")
+    rep_note = clean_text(rp.get("summary") or rp.get("feedback") or "Recorded.")
+    recurring = clean_text(a.get("recurring_pattern") or "Tracked across support logs.")
 
-    summary = clean_text(a.get("summary") or "Call summary recorded.")
-    query = clean_text(a.get("customer_query") or "Customer inquiry recorded.")
-    rep_note = clean_text(rp.get("summary") or rp.get("feedback") or "Representative evaluation recorded.")
-    recurring = clean_text(a.get("recurring_pattern") or "Tracked across support QA reviews.")
+    prob_md = [f"- **{lbl(p.get('category', 'issue'))}:** {clean_text(str(p.get('description', '')))}" for p in probs] or ["- None recorded"]
+    imp_md = [f"- {clean_text(str(s))}" for s in imps] or ["- None recorded"]
 
-    prob_txt = [f"  - {lbl(p.get('category', 'issue'))}: {clean_text(p.get('description', ''))}" for p in probs] or ["  - None recorded"]
-    imp_txt = [f"  - {clean_text(s)}" for s in imps] or ["  - None recorded"]
-    tr_txt = ["", "7. FULL TRANSCRIPT", transcript_txt] if transcript_txt else []
-
-    plain_report = "\n".join([
-        "============================================================",
-        f"DETAILED CALL QA REPORT — CALL #{cid}",
-        "============================================================",
-        f"File Name  : {fname}",
-        f"Topic      : {topic}",
-        f"Sentiment  : {sentiment}",
-        f"Resolution : {resolution}",
-        f"QA Scores  : Clarity {clarity:.1f}/5.0 | Helpfulness {helpful:.1f}/5.0 | Empathy {empathy:.1f}/5.0",
+    md_doc = "\n".join([
+        f"# Detailed Call QA Report — #{cid} ({fname})",
+        f"- **Topic:** {topic}",
+        f"- **Sentiment:** {sentiment}",
+        f"- **Resolution:** {resolution}",
+        f"- **QA Scores:** Clarity {row['Clarity']:.1f}/5.0 | Helpfulness {row['Helpfulness']:.1f}/5.0 | Empathy {row['Empathy']:.1f}/5.0",
         "",
-        "1. CALL SUMMARY",
-        f"   {summary}",
+        "## Call Summary",
+        summary,
         "",
-        "2. CUSTOMER QUERY",
-        f"   {query}",
+        "## Customer Query",
+        query,
         "",
-        "3. REPRESENTATIVE PERFORMANCE",
-        f"   {rep_note}",
+        "## Representative Performance",
+        rep_note,
         "",
-        "4. KEY PROBLEMS",
-        *prob_txt,
+        "## Key Problems",
+        *prob_md,
         "",
-        "5. IMPROVEMENT SUGGESTIONS",
-        *imp_txt,
+        "## Improvement Suggestions",
+        *imp_md,
         "",
-        "6. RECURRING PATTERNS",
-        f"   {recurring}",
-        *tr_txt,
-        "============================================================",
+        "## Recurring Patterns",
+        recurring,
+        "",
+        "## Transcript",
+        "```text",
+        tr_text or "No transcript recorded.",
+        "```",
     ])
 
-    prob_html = "".join(
-        f"<li><strong>{html.escape(lbl(p.get('category', 'issue')))}:</strong> {html.escape(clean_text(str(p.get('description', ''))))}</li>"
-        for p in probs
-    ) or "<li>None recorded</li>"
-    imp_html = "".join(f"<li>{html.escape(clean_text(str(s)))}</li>" for s in imps) or "<li>None recorded</li>"
-    tr_html = f"<h2>7. Full Transcript</h2><pre>{html.escape(transcript_txt)}</pre>" if transcript_txt else ""
+    prob_li = "".join(f"<li><strong>{html.escape(lbl(p.get('category', 'issue')))}:</strong> {html.escape(clean_text(str(p.get('description', ''))))}</li>" for p in probs) or "<li>None recorded</li>"
+    imp_li = "".join(f"<li>{html.escape(clean_text(str(s)))}</li>" for s in imps) or "<li>None recorded</li>"
+    tr_html = f"<h2>Transcript</h2><pre>{html.escape(tr_text)}</pre>" if tr_text else ""
 
-    html_report = f"""<!DOCTYPE html>
+    html_doc = f"""<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Detailed QA Report — Call #{html.escape(str(cid))}</title>
+<title>Call Report #{html.escape(str(cid))}</title>
 <style>
   body {{ font-family: Charter, Georgia, 'Times New Roman', serif; background: #f8f7ff; color: #000000; margin: 0; padding: 32px; line-height: 1.65; }}
-  .wrap {{ max-width: 880px; margin: 0 auto; background: #ffffff; border: 1px solid #ddd6fe; border-radius: 14px; padding: 32px 36px; }}
-  .tag {{ font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: #6d28d9; }}
-  h1 {{ margin: 6px 0; font-size: 24px; color: #000000; }}
-  .meta {{ color: #334155; font-size: 14px; margin-bottom: 18px; }}
+  .sheet {{ max-width: 900px; margin: 0 auto; background: #ffffff; border: 1px solid #ddd6fe; border-radius: 14px; padding: 32px 36px; }}
+  h1 {{ margin: 0 0 8px 0; font-size: 24px; }}
   h2 {{ font-size: 16px; color: #4c1d95; border-bottom: 1px solid #ede9fe; padding-bottom: 4px; margin-top: 20px; }}
-  pre {{ white-space: pre-wrap; background: #faf8ff; border: 1px solid #ddd6fe; border-radius: 10px; padding: 14px; font-family: inherit; font-size: 14px; }}
+  pre {{ white-space: pre-wrap; background: #f8f7ff; border: 1px solid #ddd6fe; border-radius: 10px; padding: 14px; font-family: inherit; }}
 </style>
 </head>
 <body>
-  <div class="wrap">
-    <div class="tag">Detailed Call Quality &amp; Transcript Report</div>
+  <div class="sheet">
     <h1>Call #{html.escape(str(cid))} — {html.escape(str(fname))}</h1>
-    <div class="meta">Topic: <strong>{html.escape(str(topic))}</strong> &bull; Sentiment: <strong>{html.escape(str(sentiment))}</strong> &bull; Resolution: <strong>{html.escape(str(resolution))}</strong></div>
-    <h2>1. Call Summary</h2><p>{html.escape(summary)}</p>
-    <h2>2. Customer Query</h2><p>{html.escape(query)}</p>
-    <h2>3. Representative Performance</h2><p>{html.escape(rep_note)}</p>
-    <h2>4. Key Problems</h2><ul>{prob_html}</ul>
-    <h2>5. Improvement Suggestions</h2><ul>{imp_html}</ul>
-    <h2>6. Recurring Patterns</h2><p>{html.escape(recurring)}</p>
+    <p>Topic: <strong>{html.escape(str(topic))}</strong> · Sentiment: <strong>{html.escape(str(sentiment))}</strong> · Resolution: <strong>{html.escape(str(resolution))}</strong></p>
+    <h2>Call Summary</h2><p>{html.escape(summary)}</p>
+    <h2>Customer Query</h2><p>{html.escape(query)}</p>
+    <h2>Representative Performance</h2><p>{html.escape(rep_note)}</p>
+    <h2>Key Problems</h2><ul>{prob_li}</ul>
+    <h2>Improvement Suggestions</h2><ul>{imp_li}</ul>
+    <h2>Recurring Patterns</h2><p>{html.escape(recurring)}</p>
     {tr_html}
   </div>
 </body>
 </html>"""
-    return html_report, plain_report
+    return html_doc, md_doc
 
 
 st.markdown(f"""
@@ -342,7 +324,7 @@ header[data-testid="stHeader"] {{ height: 2.2rem; background: transparent; }}
   font-family: 'Material Symbols Rounded', 'Material Icons' !important;
 }}
 .stApp {{
-  background: linear-gradient(180deg, #f5f3ff 0%, #faf8ff 50%, #f3f4f6 100%);
+  background: linear-gradient(180deg, #f5f3ff 0%, #faf8ff 55%, #f8fafc 100%);
   color: #000000;
 }}
 .block-container {{
@@ -350,82 +332,28 @@ header[data-testid="stHeader"] {{ height: 2.2rem; background: transparent; }}
   padding-bottom: 2.6rem;
   max-width: 1280px;
 }}
-[data-testid="stMetricLabel"] {{
-  color: #4c1d95 !important;
-  font-weight: 700 !important;
-}}
-[data-testid="stMetricValue"], [data-testid="stMetricDelta"] {{
-  color: #000000 !important;
-  font-weight: 700 !important;
-}}
-.page-banner {{
-  background: linear-gradient(125deg, #ffffff 0%, #f5f3ff 65%, #ede9fe 100%);
-  border: 1px solid #c4b5fd;
-  border-radius: 16px;
-  padding: 18px 24px;
-  margin-bottom: 16px;
-  box-shadow: 0 4px 16px rgba(109, 40, 217, 0.06);
-}}
-.page-pill {{
-  display: inline-block;
-  font-size: 0.72rem;
-  font-weight: 700;
-  letter-spacing: 0.07em;
-  text-transform: uppercase;
-  color: #5b21b6;
-  background: #ede9fe;
-  border: 1px solid #c4b5fd;
-  border-radius: 999px;
-  padding: 3px 11px;
-  margin-bottom: 6px;
-}}
-.page-h1 {{ font-size: 1.68rem; font-weight: 700; color: #000000; margin: 0; }}
-.page-sub {{ font-size: 0.94rem; color: #1e293b; margin-top: 4px; }}
-.chat-customer {{
-  background: #f5f3ff;
-  border-left: 4px solid #7c3aed;
-  border-radius: 10px;
-  padding: 10px 14px;
-  margin-bottom: 8px;
-  color: #000000;
-}}
-.chat-agent {{
-  background: #ffffff;
-  border: 1px solid #e2e8f0;
-  border-left: 4px solid #0d9488;
-  border-radius: 10px;
-  padding: 10px 14px;
-  margin-bottom: 8px;
-  color: #000000;
-}}
 div.stButton > button, div.stDownloadButton > button {{
   background: linear-gradient(180deg, #7c3aed 0%, #6d28d9 100%) !important;
   color: #ffffff !important;
   border: 1px solid #5b21b6 !important;
   border-radius: 10px !important;
   font-weight: 700 !important;
-  font-size: 0.9rem !important;
-}}
-button[data-baseweb="tab"] {{
-  font-weight: 700 !important;
-  font-size: 0.95rem !important;
 }}
 </style>
-
-<div class="page-banner">
-  <div class="page-pill">Filter &bull; Conversation View &bull; QA Inspector</div>
-  <div class="page-h1">Call Logs &amp; Detailed QA Explorer</div>
-  <div class="page-sub">Search call transcripts, compare agent QA scores, and export structured reports.</div>
-</div>
 """, unsafe_allow_html=True)
 
-raw_done = load_all_calls()
+with st.container(border=True):
+    st.caption("FILTER · CONVERSATION VIEW · QA INSPECTOR")
+    st.title("Call Logs & Detailed QA Explorer")
+    st.write("Filter call logs, inspect speaker-by-speaker transcripts, score agent rubrics, and download reports.")
+
+raw_done = load_all()
 rows = []
 for c in raw_done:
     a = c.get("analysis") or {}
     rp = a.get("rep_performance") or {}
     fname = c.get("file_name", "")
-    tr_text = str(c.get("transcript") or "") or load_transcript_for_file(fname)
+    tr_text = str(c.get("transcript") or "") or load_transcript(fname)
     rows.append({
         "id": c.get("id"),
         "file_name": fname,
@@ -444,14 +372,10 @@ for c in raw_done:
 df = pd.DataFrame(rows)
 
 f1, f2, f3, f4 = st.columns([1.2, 1.2, 1.2, 1.8])
-topics = ["All Topics"] + sorted(df["Topic"].unique().tolist())
-sentiments = ["All Sentiments"] + sorted(df["Sentiment"].unique().tolist())
-resolutions = ["All Resolutions"] + sorted(df["Resolution"].unique().tolist())
-
-sel_topic = f1.selectbox("Topic", topics, key="flt_topic")
-sel_sent = f2.selectbox("Sentiment", sentiments, key="flt_sent")
-sel_res = f3.selectbox("Resolution", resolutions, key="flt_res")
-search_q = f4.text_input("Search Keyword", "", placeholder="e.g. billing, refund, otp, order", key="flt_search").strip().lower()
+sel_topic = f1.selectbox("Topic", ["All Topics"] + sorted(df["Topic"].unique().tolist()), key="dt_topic")
+sel_sent = f2.selectbox("Sentiment", ["All Sentiments"] + sorted(df["Sentiment"].unique().tolist()), key="dt_sent")
+sel_res = f3.selectbox("Resolution", ["All Resolutions"] + sorted(df["Resolution"].unique().tolist()), key="dt_res")
+q = f4.text_input("Search Keyword", "", placeholder="billing, refund, otp, order", key="dt_q").strip().lower()
 
 filtered = df.copy()
 if sel_topic != "All Topics":
@@ -460,20 +384,25 @@ if sel_sent != "All Sentiments":
     filtered = filtered[filtered["Sentiment"] == sel_sent]
 if sel_res != "All Resolutions":
     filtered = filtered[filtered["Resolution"] == sel_res]
-if search_q:
+if q:
     mask = (
-        filtered["file_name"].str.lower().str.contains(search_q, na=False)
-        | filtered["Summary"].str.lower().str.contains(search_q, na=False)
-        | filtered["Transcript"].str.lower().str.contains(search_q, na=False)
+        filtered["file_name"].str.lower().str.contains(q, na=False)
+        | filtered["Summary"].str.lower().str.contains(q, na=False)
+        | filtered["Transcript"].str.lower().str.contains(q, na=False)
     )
     filtered = filtered[mask]
 
-c_info, c_csv = st.columns([3, 1])
+c_info, c_csv, c_rst = st.columns([2.4, 1.0, 0.9])
 with c_info:
-    st.caption(f"Showing **{len(filtered)}** of **{len(df)}** analysed calls.")
+    st.caption(f"Showing {len(filtered)} of {len(df)} analysed calls.")
 with c_csv:
-    csv_data = filtered[["id", "file_name", "Agent", "Topic", "Sentiment", "Resolution", "Clarity", "Helpfulness", "Empathy"]].to_csv(index=False)
-    st.download_button("📊 Download Filtered CSV", data=csv_data, file_name="filtered_call_logs.csv", mime="text/csv", use_container_width=True, key="dl_flt_csv")
+    csv_out = filtered[["id", "file_name", "Agent", "Topic", "Sentiment", "Resolution", "Clarity", "Helpfulness", "Empathy"]].to_csv(index=False)
+    st.download_button("Export CSV", data=csv_out, file_name="filtered_calls.csv", mime="text/csv", use_container_width=True, key="dt_csv")
+with c_rst:
+    if st.button("Reset Samples", use_container_width=True, key="dt_reset"):
+        REPORTS_DIR.mkdir(parents=True, exist_ok=True)
+        SESSION_STORE.write_text(json.dumps(get_default_historical_calls(), indent=2, ensure_ascii=False), encoding="utf-8")
+        st.rerun()
 
 st.dataframe(
     filtered[["id", "file_name", "Agent", "Topic", "Sentiment", "Resolution", "Clarity", "Helpfulness", "Empathy"]],
@@ -482,79 +411,75 @@ st.dataframe(
 )
 
 if filtered.empty:
-    st.warning("No calls match your current filter or keyword search.")
+    st.warning("No calls match your selected filters.")
     st.stop()
 
-records = filtered.to_dict("records")
+recs = filtered.to_dict("records")
 chosen = st.selectbox(
-    "Select Call for Deep Inspection",
-    records,
+    "Select Call Record",
+    recs,
     format_func=lambda r: f"Call #{r['id']} — {r['file_name']} ({r['Topic']} | {r['Sentiment']} | {r['Resolution']})",
-    key="detail_call_picker",
+    key="dt_pick",
 )
 
-call_obj = chosen["raw"]
-analysis = call_obj.get("analysis") or {}
-rep = analysis.get("rep_performance") or {}
-transcript_txt = chosen.get("Transcript") or ""
+c_obj = chosen["raw"]
+an = c_obj.get("analysis") or {}
+rp = an.get("rep_performance") or {}
+tr_txt = chosen.get("Transcript") or ""
 
 s1, s2, s3 = st.columns(3)
-s1.metric("Clarity Score", f"{chosen['Clarity']:.1f} / 5.0")
+s1.metric("Clarity", f"{chosen['Clarity']:.1f} / 5.0")
 s1.progress(min(max(chosen["Clarity"] / 5.0, 0.0), 1.0))
 
-s2.metric("Helpfulness Score", f"{chosen['Helpfulness']:.1f} / 5.0")
+s2.metric("Helpfulness", f"{chosen['Helpfulness']:.1f} / 5.0")
 s2.progress(min(max(chosen["Helpfulness"] / 5.0, 0.0), 1.0))
 
-s3.metric("Empathy Score", f"{chosen['Empathy']:.1f} / 5.0")
+s3.metric("Empathy", f"{chosen['Empathy']:.1f} / 5.0")
 s3.progress(min(max(chosen["Empathy"] / 5.0, 0.0), 1.0))
 
-t_chat, t_qa, t_exp = st.tabs(["💬 Conversation Transcript", "🎯 QA Summary & Coaching", "📥 Export Reports"])
+t1, t2, t3 = st.tabs(["💬 Conversation", "🎯 QA & Coaching", "📥 Export"])
 
-with t_chat:
-    if transcript_txt:
-        if search_q:
-            hits = len(re.findall(re.escape(search_q), transcript_txt, flags=re.IGNORECASE))
-            st.caption(f"Keyword `{search_q}` matches in transcript: **{hits}**")
-        for line in transcript_txt.splitlines():
+with t1:
+    if tr_txt.strip():
+        if q:
+            st.caption(f"Keyword '{q}' matches: {len(re.findall(re.escape(q), tr_txt, flags=re.IGNORECASE))}")
+        for line in tr_txt.splitlines():
             ln = line.strip()
             if not ln:
                 continue
             if ln.lower().startswith("customer:"):
-                st.markdown(f"<div class='chat-customer'><strong>Customer:</strong> {html.escape(ln.split(':', 1)[1].strip())}</div>", unsafe_allow_html=True)
+                with st.container(border=True):
+                    st.write("**Customer:**", ln.split(":", 1)[1].strip())
             elif ln.lower().startswith(("support agent:", "agent:")):
-                st.markdown(f"<div class='chat-agent'><strong>Support Agent:</strong> {html.escape(ln.split(':', 1)[1].strip())}</div>", unsafe_allow_html=True)
+                with st.container(border=True):
+                    st.write("**Support Agent:**", ln.split(":", 1)[1].strip())
             else:
                 st.caption(ln)
     else:
         st.info("No saved transcript text found for this recording.")
 
-with t_qa:
-    left_q, right_q = st.columns(2, gap="large")
-    with left_q:
-        st.markdown(f"**Call Summary:** {clean_text(analysis.get('summary') or 'Call summary recorded.')}")
-        st.markdown(f"**Customer Query:** {clean_text(analysis.get('customer_query') or 'Customer query recorded.')}")
-        st.markdown(f"**Representative Performance:** {clean_text(rep.get('summary') or rep.get('feedback') or 'Representative evaluation recorded.')}")
-    with right_q:
-        probs = analysis.get("key_problems") or []
-        if probs:
-            st.markdown("**Key Problems**")
-            for p in probs:
-                st.markdown(f"- **{lbl(p.get('category', 'issue'))}:** {clean_text(p.get('description', ''))}")
-        imps = analysis.get("improvement_suggestions") or []
-        if imps:
-            st.markdown("**Improvement Suggestions**")
-            for item in imps:
-                st.markdown(f"- {clean_text(item)}")
+with t2:
+    with st.container(border=True):
+        st.write("**Call Summary:**", clean_text(an.get("summary") or "Recorded."))
+        st.write("**Customer Query:**", clean_text(an.get("customer_query") or "Recorded."))
+        st.write("**Representative Performance:**", clean_text(rp.get("summary") or rp.get("feedback") or "Recorded."))
+    probs = an.get("key_problems") or []
+    imps = an.get("improvement_suggestions") or []
+    if probs or imps:
+        with st.container(border=True):
+            if probs:
+                st.subheader("Key Problems")
+                for p in probs:
+                    st.write(f"• **{lbl(p.get('category', 'issue'))}:** {clean_text(str(p.get('description', '')))}")
+            if imps:
+                st.subheader("Improvement Suggestions")
+                for s in imps:
+                    st.write(f"• {clean_text(str(s))}")
 
-with t_exp:
-    html_rep, txt_rep = build_full_report_exports(chosen, transcript_txt)
-    md_path = REPORTS_DIR / f"call_{chosen['id']}.md"
-    md_content = md_path.read_text(encoding="utf-8") if md_path.exists() else txt_rep
-
-    e1, e2, e3 = st.columns(3)
+with t3:
+    html_rep, md_rep = build_exports(chosen, tr_txt)
+    e1, e2 = st.columns(2)
     with e1:
-        st.download_button("📄 Export HTML Report", data=html_rep, file_name=f"call_{chosen['id']}_detailed.html", mime="text/html", use_container_width=True, key=f"exp_html_{chosen['id']}")
+        st.download_button("Download HTML Report", data=html_rep, file_name=f"call_{chosen['id']}_report.html", mime="text/html", use_container_width=True, key="dt_dl_html")
     with e2:
-        st.download_button("📝 Export Text Report", data=txt_rep, file_name=f"call_{chosen['id']}_detailed.txt", mime="text/plain", use_container_width=True, key=f"exp_txt_{chosen['id']}")
-    with e3:
-        st.download_button("⬇️ Export Markdown Report", data=md_content, file_name=f"call_{chosen['id']}_detailed.md", mime="text/markdown", use_container_width=True, key=f"exp_md_{chosen['id']}")
+        st.download_button("Download Markdown Report", data=md_rep, file_name=f"call_{chosen['id']}_report.md", mime="text/markdown", use_container_width=True, key="dt_dl_md")
