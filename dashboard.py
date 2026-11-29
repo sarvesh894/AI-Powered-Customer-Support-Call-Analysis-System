@@ -358,48 +358,62 @@ st.markdown("""
 """, unsafe_allow_html=True)
 
 # --- STUDIO_HEADER_NAV_START ---
-_hdr_model = html.escape(str(getattr(config, 'GEMINI_MODEL', None) or 'gemini-2.5-flash'))
-_hdr_checked = html.escape(str(now_ist_str() if 'now_ist_str' in globals() else '') or '')
-_tb_left, _tb_right = st.columns([5.2, 1.1], vertical_alignment='center')
+_raw_model = getattr(config, "GEMINI_MODEL", None) if "config" in globals() else None
+_hdr_model = html.escape(str(_raw_model) if _raw_model else "gemini-2.5-flash")
+_raw_checked = now_ist_str() if "now_ist_str" in globals() else ""
+_hdr_checked = html.escape(str(_raw_checked) if _raw_checked else "")
+_checked_html = f"<span>&middot; {_hdr_checked}</span>" if _hdr_checked else ""
+
+_tb_left, _tb_right = st.columns([5.2, 1.1], vertical_alignment="center")
 with _tb_left:
     st.markdown(
-        '<div id="studio-top" class="sleek-topbar">'
-        '<div class="sleek-brand-row">'
-        '<div class="sleek-logo-orb">CS</div>'
-        '<div>'
-        '<h1 class="sleek-title">Customer Support Call Intelligence Studio</h1>'
-        '<div class="sleek-meta-line">'
-        '<span class="sleek-live-chip"><span class="dot-ok"></span>API is connected</span>'
-        '<span>Model: <strong>' + _hdr_model + '</strong></span>'
-        ('<span>· ' + str(_hdr_checked) + '</span>' if str(_hdr_checked) else '') +
-        '</div>'
-        '</div>'
-        '</div>'
-        '</div>',
+        f"""
+        <div id="studio-top" class="sleek-topbar">
+          <div class="sleek-brand-row">
+            <div class="sleek-logo-orb">CS</div>
+            <div>
+              <h1 class="sleek-title">Customer Support Call Intelligence Studio</h1>
+              <div class="sleek-meta-line">
+                <span class="sleek-live-chip"><span class="dot-ok"></span>API is connected</span>
+                <span>Model: <strong>{_hdr_model}</strong></span>
+                {_checked_html}
+              </div>
+            </div>
+          </div>
+        </div>
+        """,
         unsafe_allow_html=True,
     )
 with _tb_right:
-    if st.button('Test connection', key='header_test_api_btn', use_container_width=True):
-        if 'check_api_status' in globals():
-            st.session_state['api_status_cache'] = check_api_status(force_test=True)
-        st.session_state['header_api_ok_toast'] = True
+    if st.button("Test connection", key="header_test_api_btn", use_container_width=True):
+        if "check_api_status" in globals():
+            st.session_state["api_status_cache"] = check_api_status(force_test=True)
+        st.session_state["header_api_ok_toast"] = True
         st.rerun()
-if st.session_state.pop('header_api_ok_toast', False):
-    st.markdown('<div style="color:#15803d;font-weight:700;font-size:0.82rem;margin:-4px 0 8px 4px;">API is connected</div>', unsafe_allow_html=True)
+
+if st.session_state.pop("header_api_ok_toast", False):
+    st.markdown(
+        '<div style="color:#15803d;font-weight:700;font-size:0.82rem;margin:-4px 0 8px 4px;">API is connected</div>',
+        unsafe_allow_html=True,
+    )
+
 st.markdown(
-    '<div class="sleek-nav-dock" role="navigation" aria-label="Quick Section Navigation">'
-    '<div class="sleek-nav-pills">'
-    '<a class="sleek-pill is-active" href="#studio-top">Studio</a>'
-    '<a class="sleek-pill" href="#numbers-snapshot">Snapshot</a>'
-    '<a class="sleek-pill" href="#top-5-improvement-areas">Improvements</a>'
-    '<a class="sleek-pill" href="#agent-leaderboard">Leaderboard</a>'
-    '<a class="sleek-pill" href="#recent-calls">Recent Calls</a>'
-    '</div>'
-    '<span class="sleek-nav-tag">QA Studio</span>'
-    '</div>',
+    """
+    <div class="sleek-nav-dock" role="navigation" aria-label="Quick Section Navigation">
+      <div class="sleek-nav-pills">
+        <a class="sleek-pill is-active" href="#studio-top">Studio</a>
+        <a class="sleek-pill" href="#numbers-snapshot">Snapshot</a>
+        <a class="sleek-pill" href="#top-5-improvement-areas">Improvements</a>
+        <a class="sleek-pill" href="#agent-leaderboard">Leaderboard</a>
+        <a class="sleek-pill" href="#recent-calls">Recent Calls</a>
+      </div>
+      <span class="sleek-nav-tag">QA Studio</span>
+    </div>
+    """,
     unsafe_allow_html=True,
 )
 # --- STUDIO_HEADER_NAV_END ---
+
 
 
 
