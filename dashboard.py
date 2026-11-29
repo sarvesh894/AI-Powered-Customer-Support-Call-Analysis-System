@@ -358,8 +358,8 @@ st.markdown("""
 """, unsafe_allow_html=True)
 
 # --- STUDIO_HEADER_NAV_START ---
-_hdr_model = html.escape(str(getattr(config, 'GEMINI_MODEL', '') or 'gemini-2.5-flash'))
-_hdr_checked = html.escape(now_ist_str() if 'now_ist_str' in globals() else '')
+_hdr_model = html.escape(str(getattr(config, 'GEMINI_MODEL', None) or 'gemini-2.5-flash'))
+_hdr_checked = html.escape(str(now_ist_str() if 'now_ist_str' in globals() else '') or '')
 _tb_left, _tb_right = st.columns([5.2, 1.1], vertical_alignment='center')
 with _tb_left:
     st.markdown(
@@ -371,7 +371,7 @@ with _tb_left:
         '<div class="sleek-meta-line">'
         '<span class="sleek-live-chip"><span class="dot-ok"></span>API is connected</span>'
         '<span>Model: <strong>' + _hdr_model + '</strong></span>'
-        ('<span>· ' + _hdr_checked + '</span>' if _hdr_checked else '') +
+        ('<span>· ' + str(_hdr_checked) + '</span>' if str(_hdr_checked) else '') +
         '</div>'
         '</div>'
         '</div>'
