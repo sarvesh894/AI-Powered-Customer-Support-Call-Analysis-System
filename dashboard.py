@@ -235,12 +235,12 @@ st.markdown("""
 
 
   .sleek-topbar {
-    background: linear-gradient(120deg, #ffffff 0%, #f5f3ff 65%, #ede9fe 100%);
+    background: linear-gradient(120deg, #ffffff 0%, #f5f3ff 70%, #ede9fe 100%);
     border: 1px solid #ddd6fe;
-    border-radius: 14px;
-    padding: 10px 16px;
-    margin-bottom: 10px;
-    box-shadow: 0 4px 14px rgba(109, 40, 217, 0.06);
+    border-radius: 12px;
+    padding: 7px 14px;
+    margin-bottom: 6px;
+    box-shadow: 0 2px 8px rgba(109, 40, 217, 0.05);
   }
 
   .sleek-brand-row {
@@ -250,8 +250,8 @@ st.markdown("""
   }
 
   .sleek-logo-orb {
-    width: 34px;
-    height: 34px;
+    width: 28px;
+    height: 28px;
     border-radius: 10px;
     background: linear-gradient(135deg, #6d28d9 0%, #9333ea 100%);
     color: #ffffff;
@@ -266,7 +266,7 @@ st.markdown("""
 
   .sleek-title {
     margin: 0;
-    font-size: 1.18rem;
+    font-size: 1.02rem;
     font-weight: 700;
     color: #0f172a;
     letter-spacing: -0.01em;
@@ -310,7 +310,7 @@ st.markdown("""
     border: 1px solid #e2e8f0;
     border-radius: 999px;
     padding: 5px 8px;
-    margin-bottom: 14px;
+    margin-bottom: 10px;
     box-shadow: 0 6px 18px rgba(15, 23, 42, 0.06);
   }
 
@@ -362,28 +362,25 @@ _raw_model = getattr(config, "GEMINI_MODEL", None) if "config" in globals() else
 _hdr_model = html.escape(str(_raw_model) if _raw_model else "gemini-2.5-flash")
 _raw_checked = now_ist_str() if "now_ist_str" in globals() else ""
 _hdr_checked = html.escape(str(_raw_checked) if _raw_checked else "")
-_checked_html = f"<span>&middot; {_hdr_checked}</span>" if _hdr_checked else ""
+_checked_part = (" &middot; " + _hdr_checked) if _hdr_checked else ""
 
-_tb_left, _tb_right = st.columns([5.2, 1.1], vertical_alignment="center")
+_tb_left, _tb_right = st.columns([5.6, 1.0], vertical_alignment="center")
 with _tb_left:
-    st.markdown(
-        f"""
-        <div id="studio-top" class="sleek-topbar">
-          <div class="sleek-brand-row">
-            <div class="sleek-logo-orb">CS</div>
-            <div>
-              <h1 class="sleek-title">Customer Support Call Intelligence Studio</h1>
-              <div class="sleek-meta-line">
-                <span class="sleek-live-chip"><span class="dot-ok"></span>API is connected</span>
-                <span>Model: <strong>{_hdr_model}</strong></span>
-                {_checked_html}
-              </div>
-            </div>
-          </div>
-        </div>
-        """,
-        unsafe_allow_html=True,
+    _top_html = (
+        '<div id="studio-top" class="sleek-topbar">'
+        '<div class="sleek-brand-row">'
+        '<div class="sleek-logo-orb">CS</div>'
+        '<div>'
+        '<div class="sleek-title">Customer Support Call Intelligence Studio</div>'
+        '<div class="sleek-meta-line">'
+        '<span class="sleek-live-chip"><span class="dot-ok"></span>API is connected</span>'
+        '<span>Model: <strong>' + _hdr_model + '</strong>' + _checked_part + '</span>'
+        '</div>'
+        '</div>'
+        '</div>'
+        '</div>'
     )
+    st.markdown(_top_html, unsafe_allow_html=True)
 with _tb_right:
     if st.button("Test connection", key="header_test_api_btn", use_container_width=True):
         if "check_api_status" in globals():
@@ -392,27 +389,23 @@ with _tb_right:
         st.rerun()
 
 if st.session_state.pop("header_api_ok_toast", False):
-    st.markdown(
-        '<div style="color:#15803d;font-weight:700;font-size:0.82rem;margin:-4px 0 8px 4px;">API is connected</div>',
-        unsafe_allow_html=True,
-    )
+    st.markdown('<div style="color:#15803d;font-weight:700;font-size:0.8rem;margin:0 0 6px 4px;">API is connected</div>', unsafe_allow_html=True)
 
-st.markdown(
-    """
-    <div class="sleek-nav-dock" role="navigation" aria-label="Quick Section Navigation">
-      <div class="sleek-nav-pills">
-        <a class="sleek-pill is-active" href="#studio-top">Studio</a>
-        <a class="sleek-pill" href="#numbers-snapshot">Snapshot</a>
-        <a class="sleek-pill" href="#top-5-improvement-areas">Improvements</a>
-        <a class="sleek-pill" href="#agent-leaderboard">Leaderboard</a>
-        <a class="sleek-pill" href="#recent-calls">Recent Calls</a>
-      </div>
-      <span class="sleek-nav-tag">QA Studio</span>
-    </div>
-    """,
-    unsafe_allow_html=True,
+_nav_html = (
+    '<div class="sleek-nav-dock" role="navigation" aria-label="Quick Section Navigation">'
+    '<div class="sleek-nav-pills">'
+    '<a class="sleek-pill is-active" href="#studio-top">Studio</a>'
+    '<a class="sleek-pill" href="#numbers-snapshot">Snapshot</a>'
+    '<a class="sleek-pill" href="#top-5-improvement-areas">Improvements</a>'
+    '<a class="sleek-pill" href="#agent-leaderboard">Leaderboard</a>'
+    '<a class="sleek-pill" href="#recent-calls">Recent Calls</a>'
+    '</div>'
+    '<span class="sleek-nav-tag">QA Studio</span>'
+    '</div>'
 )
+st.markdown(_nav_html, unsafe_allow_html=True)
 # --- STUDIO_HEADER_NAV_END ---
+
 
 
 
