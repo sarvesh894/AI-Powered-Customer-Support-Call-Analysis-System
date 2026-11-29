@@ -1262,9 +1262,9 @@ st.markdown(
 
 api_st = st.session_state["api_status_cache"]
 dot_cls = "dot-ok" if api_st["ok"] else "dot-bad"
-    pass
+pass
 status_html = ( None
-    if api_st["ok"]:
+if api_st["ok"]:
         pass
     else f'<span style="color:#b91c1c;font-weight:700;">Failed ({html.escape(str(api_st["reason"]))})</span>'
 )
