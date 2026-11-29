@@ -1257,15 +1257,12 @@ if "api_status_cache" not in st.session_state:
     st.session_state["api_status_cache"] = check_api_status()
 
 st.markdown(
-    '<div class="studio-hdr">Customer Support Call Intelligence Studio</div>'
-    '<div class="studio-sub">Transcription, QA scoring, escalation risk tracking, coaching insights, and call log exports</div>',
     unsafe_allow_html=True,
 )
 
 api_st = st.session_state["api_status_cache"]
 dot_cls = "dot-ok" if api_st["ok"] else "dot-bad"
 status_html = (
-    '<span style="color:#15803d;font-weight:700;">API is connected</span>'
     if api_st["ok"]
     else f'<span style="color:#b91c1c;font-weight:700;">Failed ({html.escape(str(api_st["reason"]))})</span>'
 )
@@ -1274,18 +1271,14 @@ with api_c1:
     st.markdown(
         f'<div class="api-strip">'
         f'<div><span class="{dot_cls}"></span><strong>Status:</strong> {status_html} · <strong>Model:</strong> {html.escape(api_st["model"])}</div>'
-        f'<div style="color:#64748b;">last checked {html.escape(api_st["checked_at"])}</div>'
         f'</div>',
         unsafe_allow_html=True,
     )
 with api_c2:
     st.write("")
-    if st.button("Test connection", key="btn_test_api", use_container_width=True):
         st.session_state["api_status_cache"] = check_api_status(force_test=True)
         st.session_state["api_tested_banner"] = True
-        st.rerun()
 if st.session_state.pop("api_tested_banner", False):
-    st.markdown('<div style="color:#15803d;font-weight:700;font-size:0.9rem;margin:-6px 0 10px 0;">API is connected</div>', unsafe_allow_html=True)
 
 # 2. Upload / Paste Transcript (Single Card with 2 Tabs) -> Generate -> Result Strip -> Editable -> Export
 records = load_studio_store()
