@@ -1261,7 +1261,7 @@ st.markdown(
 )
 
 api_st = st.session_state["api_status_cache"]
-dot_cls = "dot-ok" if api_st["ok"] else "dot-bad":
+dot_cls = "dot-ok" if api_st["ok"] else "dot-bad"
     pass
 status_html = ( None
     if api_st["ok"]:
