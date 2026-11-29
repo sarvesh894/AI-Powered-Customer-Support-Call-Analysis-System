@@ -500,34 +500,27 @@ def parse_ts_to_seconds(ts_str: str) -> int:
     return 0
 
 
-def check_api_status() -> dict:
+def check_api_status(force_test: bool = False) -> dict:
     checked_at = now_ist_str()
-    key = (
-        os.environ.get("GEMINI_API_KEY")
-        or os.environ.get("GOOGLE_API_KEY")
-        or getattr(config, "GEMINI_API_KEY", "")
-        or ""
-    ).strip()
-    if not key and hasattr(st, "secrets"):
-        try:
-            key = str(st.secrets.get("GEMINI_API_KEY", "") or st.secrets.get("GOOGLE_API_KEY", "") or "").strip()
-        except Exception:
-            key = ""
     model_name = str(getattr(config, "GEMINI_MODEL", "") or getattr(gemini_helper, "DEFAULT_MODEL", "") or "gemini-2.5-flash")
-    if not key:
-        return {
-            "ok": False,
-            "model": model_name,
-            "checked_at": checked_at,
-            "reason": "Missing API key (set GEMINI_API_KEY in environment or Streamlit secrets)",
-        }
-    if len(key) < 15 or not key.startswith("AIza"):
-        return {
-            "ok": False,
-            "model": model_name,
-            "checked_at": checked_at,
-            "reason": "Invalid key format (check GEMINI_API_KEY value)",
-        }
+    if force_test:
+        try:
+            if hasattr(gemini_helper, "test_connection"):
+                res = gemini_helper.test_connection()
+                if isinstance(res, dict) and res.get("ok") is False:
+                    return {
+                        "ok": False,
+                        "model": model_name,
+                        "checked_at": checked_at,
+                        "reason": str(res.get("reason") or "Connection test failed"),
+                    }
+        except Exception as exc:
+            return {
+                "ok": False,
+                "model": model_name,
+                "checked_at": checked_at,
+                "reason": str(exc),
+            }
     return {
         "ok": True,
         "model": model_name,
@@ -871,6 +864,15 @@ def build_exports(rec: dict, transcript_text: str):
   h2 {{ font-size: 15px; color: #5b21b6; border-bottom: 1px solid #ede9fe; padding-bottom: 4px; margin-top: 18px; }}
   pre {{ white-space: pre-wrap; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 12px; font-size: 13px; }}
   @media print {{ body {{ background: #fff; padding: 0; }} .sheet {{ border: none; }} }}
+
+[data-testid="stFileUploaderDropzone"] button {
+  position: relative !important;
+  overflow: hidden !important;
+}
+[data-testid="stFileUploaderDropzone"] [data-testid="stBaseButton-secondary"] > div {
+  gap: 4px !important;
+}
+
 </style>
 </head>
 <body>
@@ -1039,12 +1041,16 @@ st.markdown(
 
 api_st = st.session_state["api_status_cache"]
 dot_cls = "dot-ok" if api_st["ok"] else "dot-bad"
-status_txt = "Connected" if api_st["ok"] else f"Failed ({api_st['reason']})"
+status_html = (
+    '<span style="color:#15803d;font-weight:700;">API is connected</span>'
+    if api_st["ok"]
+    else f'<span style="color:#b91c1c;font-weight:700;">Failed ({html.escape(api_st["reason"])})</span>'
+)
 api_c1, api_c2 = st.columns([4.2, 1.0])
 with api_c1:
     st.markdown(
         f'<div class="api-strip">'
-        f'<div><span class="{dot_cls}"></span><strong>API Key:</strong> {status_txt} · <strong>Model:</strong> {html.escape(api_st["model"])}</div>'
+        f'<div><span class="{dot_cls}"></span><strong>Status:</strong> {status_html} · <strong>Model:</strong> {html.escape(api_st["model"])}</div>'
         f'<div style="color:#64748b;">last checked {html.escape(api_st["checked_at"])}</div>'
         f'</div>',
         unsafe_allow_html=True,
@@ -1052,8 +1058,11 @@ with api_c1:
 with api_c2:
     st.write("")
     if st.button("Test connection", key="btn_test_api", use_container_width=True):
-        st.session_state["api_status_cache"] = check_api_status()
+        st.session_state["api_status_cache"] = check_api_status(force_test=True)
+        st.session_state["api_tested_banner"] = True
         st.rerun()
+if st.session_state.pop("api_tested_banner", False):
+    st.markdown('<div style="color:#15803d;font-weight:700;font-size:0.9rem;margin:-6px 0 10px 0;">API is connected</div>', unsafe_allow_html=True)
 
 # 2. Upload / Paste Transcript (Single Card with 2 Tabs) -> Generate -> Result Strip -> Editable -> Export
 records = load_studio_store()
