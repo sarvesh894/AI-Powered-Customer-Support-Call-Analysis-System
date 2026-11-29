@@ -1274,6 +1274,7 @@ with api_c1:
 with api_c2:
     st.write("")
 if st.session_state.pop("api_tested_banner", False):
+    st.success("API is connected")
 
 # 2. Upload / Paste Transcript (Single Card with 2 Tabs) -> Generate -> Result Strip -> Editable -> Export
 records = load_studio_store()
